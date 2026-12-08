@@ -801,7 +801,7 @@ function UsersManager() {
                   <td className="px-4 py-3">
                     <select
                       value={p.role}
-                      onChange={async (e) => { await supabase.from('profiles').update({ role: e.target.value }).eq('id', p.id); refresh(); }}
+                      onChange={async (e) => { await supabase.rpc('set_user_role', { p_user: p.id, p_role: e.target.value }); refresh(); }}
                       className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-700"
                     >
                       <option value="student">Student</option>
