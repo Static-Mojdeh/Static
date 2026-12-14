@@ -17,15 +17,13 @@ import {
   Users,
   X,
   Image as ImageIcon,
-  Eye,
-  EyeOff,
   RefreshCw,
   Check,
   Sparkles,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { invalidate } from '@/lib/cache';
-import type { Series, Book, CinemaVideo, Game, SiteSection, SiteAsset, SiteSetting, ProfileRow } from '@/lib/supabase';
+import type { Series, Book, CinemaVideo, Game, SiteSection, SiteSetting, ProfileRow } from '@/lib/supabase';
 import {
   uploadFile,
   extractYouTubeId,
@@ -34,7 +32,6 @@ import {
   useAdminVideos,
   useAdminGames,
   useAdminSections,
-  useAdminAssets,
   useAdminSettings,
   useAdminProfiles,
   useAdminStats,
@@ -684,9 +681,8 @@ function GameEditor({ game, onClose }: { game?: Game; onClose: () => void }) {
 
 // ===== Site Manager (Sections + Assets + Settings) =====
 function SiteManager() {
-  const [subTab, setSubTab] = useState<'appearance' | 'content' | 'sections' | 'assets' | 'settings'>('appearance');
+  const [subTab, setSubTab] = useState<'appearance' | 'content' | 'sections' | 'settings'>('appearance');
   const { sections, loading: secLoading, refresh: refreshSections } = useAdminSections();
-  const { assets, loading: assetLoading, refresh: refreshAssets } = useAdminAssets();
   const { settings, loading: setLoading, refresh: refreshSettings } = useAdminSettings();
 
   return (
@@ -697,12 +693,12 @@ function SiteManager() {
       </div>
 
       <div className="mb-6 flex gap-2">
-        {(['appearance', 'content', 'sections', 'assets', 'settings'] as const).map((t) => (
+        {(['appearance', 'content', 'sections', 'settings'] as const).map((t) => (
           <button key={t} onClick={() => setSubTab(t)} className={`rounded-lg px-4 py-2 text-sm font-bold capitalize transition ${subTab === t ? 'bg-emerald-700 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{t}</button>
         ))}
       </div>
 
-      {subTab === 'appearance' && <AppearanceEditor settings={settings} assets={assets} refreshSettings={refreshSettings} refreshAssets={refreshAssets} />}
+      {subTab === 'appearance' && <AppearanceEditor settings={settings} refreshSettings={refreshSettings} />}
       {subTab === 'content' && <ContentEditor settings={settings} refreshSettings={refreshSettings} />}
 
       {subTab === 'sections' && (
@@ -721,29 +717,6 @@ function SiteManager() {
                   </button>
                 ))}
               </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {subTab === 'assets' && (
-        <div className="space-y-3">
-          {assetLoading ? <p className="text-slate-500">Loading...</p> : assets.map((a: SiteAsset) => (
-            <div key={a.id} className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3">
-              <div className="flex items-center gap-3">
-                {a.url && <img src={a.url} alt={a.label} className="h-12 w-16 rounded object-cover" />}
-                <div>
-                  <p className="text-sm font-bold text-slate-800">{a.label}</p>
-                  <p className="text-xs text-slate-500">{a.slot}</p>
-                </div>
-              </div>
-              <label className={btnGhost}><ImageIcon size={15} /> Replace
-                <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                  const file = e.target.files?.[0]; if (!file) return;
-                  const url = await uploadFile(file, `site-assets/${a.slot}-${Date.now()}-${file.name}`);
-                  if (url) { await supabase.from('site_assets').update({ url }).eq('id', a.id); refreshAssets(); invalidate('site_assets'); }
-                }} />
-              </label>
             </div>
           ))}
         </div>

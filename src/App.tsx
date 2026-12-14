@@ -19,7 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/lib/auth';
-import { useSiteAssets, useSiteSettings, useSiteContent, useSeries, useBooks, useCinemaVideos, useGames } from '@/lib/hooks';
+import { useSiteSettings, useSiteContent, useSeries, useBooks, useCinemaVideos, useGames } from '@/lib/hooks';
 import { useAccessControl } from '@/lib/reading';
 import type { Book, CinemaVideo, Game } from '@/lib/supabase';
 import { appearanceCssVariables, appearanceFromSettings } from '@/lib/appearance';
@@ -207,8 +207,8 @@ function Shell() {
 
       <main>
         <Routes>
-          <Route path="/" element={<HomePage hideDecorativeImages={appearance.hideDecorativeImages} />} />
-          <Route path="/library" element={<LibraryPage hideDecorativeImages={appearance.hideDecorativeImages} />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/library" element={<LibraryPage />} />
           <Route path="/cinema" element={<CinemaPage />} />
           <Route path="/games" element={<GameRoomPage />} />
           <Route path="/about" element={<AboutPage />} />
@@ -244,18 +244,13 @@ function AdminRoute() {
   return <AdminPanel onExit={() => {}} />;
 }
 
-function HomePage({ hideDecorativeImages }: { hideDecorativeImages: boolean }) {
+function HomePage() {
   const navigate = useNavigate();
-  const { assets } = useSiteAssets();
   const { content } = useSiteContent();
-  const heroImg = assets['homepage_hero']?.url || '/assets/images/homepage/hp7.jpg';
-  const feature1 = assets['homepage_feature_1']?.url || '/assets/images/homepage/hp5.jpg';
-  const feature2 = assets['homepage_feature_2']?.url || '/assets/images/homepage/l0.jpg';
-  const feature3 = assets['homepage_feature_3']?.url || '/assets/images/homepage/hp2.jpg';
 
   return (
     <>
-      <section className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-14 lg:grid-cols-[1.02fr_.98fr] lg:px-8 lg:pb-28 lg:pt-20">
+      <section className="relative z-10 mx-auto max-w-7xl px-5 pb-20 pt-14 lg:px-8 lg:pb-28 lg:pt-20">
         <div className="relative z-10">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-accent-deep)]">
             <Sparkles size={15} /> {content.home_badge}
@@ -281,11 +276,6 @@ function HomePage({ hideDecorativeImages }: { hideDecorativeImages: boolean }) {
             </button>
           </div>
         </div>
-        {!hideDecorativeImages && (
-          <div className="relative overflow-hidden rounded-[2.5rem] border-[10px] border-[var(--color-gold)] shadow-[0_20px_0_var(--color-accent-deep)]">
-            <img src={heroImg} alt="Illustrated enchanted tree library" className="h-full w-full object-cover" loading="eager" />
-          </div>
-        )}
       </section>
 
       <section className="bg-[var(--color-section)] px-5 py-16 lg:px-8">
@@ -316,13 +306,7 @@ function HomePage({ hideDecorativeImages }: { hideDecorativeImages: boolean }) {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
-          {!hideDecorativeImages && (
-            <div className="overflow-hidden rounded-[2rem] border-[10px] border-[var(--color-gold)] shadow-[0_12px_0_var(--color-accent-deep)]">
-              <img src={feature1} alt="Illustrated reading adventure" className="h-full w-full object-cover" loading="lazy" />
-            </div>
-          )}
-          <div className={hideDecorativeImages ? 'lg:col-span-2' : ''}>
+        <div className="mx-auto max-w-3xl">
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--color-accent-deep)]">{content.home_library_label}</p>
             <h2 className="mt-2 font-serif text-4xl font-bold text-[var(--color-primary-deep)]">{content.home_library_heading}</h2>
             <p className="mt-5 text-lg leading-8 text-[var(--color-muted)]">
@@ -368,28 +352,6 @@ function HomePage({ hideDecorativeImages }: { hideDecorativeImages: boolean }) {
         </div>
       </section>
 
-      {!hideDecorativeImages && (
-        <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
-          <div className="grid gap-8 md:grid-cols-3">
-            {[
-              { img: feature2, title: content.home_feature1_title, text: content.home_feature1_text },
-              { img: feature3, title: content.home_feature2_title, text: content.home_feature2_text },
-              { img: feature1, title: content.home_feature3_title, text: content.home_feature3_text },
-            ].map((card) => (
-              <div key={card.title} className="overflow-hidden rounded-[1.5rem] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm">
-                <div className="h-48 overflow-hidden">
-                  <img src={card.img} alt={card.title} className="h-full w-full object-cover" loading="lazy" />
-                </div>
-                <div className="p-6">
-                  <h3 className="font-serif text-xl font-bold text-[var(--color-primary-deep)]">{card.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">{card.text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
       <section className="bg-[var(--color-primary)] px-5 py-16 text-center text-[var(--color-page)] lg:px-8">
         <div className="mx-auto max-w-2xl">
           <BookOpen className="mx-auto text-[var(--color-gold)]" size={40} strokeWidth={1.6} />
@@ -409,11 +371,9 @@ function HomePage({ hideDecorativeImages }: { hideDecorativeImages: boolean }) {
   );
 }
 
-function LibraryPage({ hideDecorativeImages }: { hideDecorativeImages: boolean }) {
+function LibraryPage() {
   const navigate = useNavigate();
-  const { assets } = useSiteAssets();
   const { content } = useSiteContent();
-  const entranceImg = assets['library_entrance']?.url || '/assets/images/homepage/l0.jpg';
   const [selectedLevel, setSelectedLevel] = useState<string | undefined>(undefined);
   const { series, loading: seriesLoading } = useSeries(selectedLevel);
   const [openSeries, setOpenSeries] = useState<string | null>(null);
@@ -422,20 +382,13 @@ function LibraryPage({ hideDecorativeImages }: { hideDecorativeImages: boolean }
 
   return (
     <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
-      <div className={`grid gap-10 lg:items-center ${hideDecorativeImages ? '' : 'lg:grid-cols-[1fr_1.2fr]'}`}>
-        {!hideDecorativeImages && (
-          <div className="overflow-hidden rounded-[2rem] border-[10px] border-[var(--color-gold)] shadow-[0_12px_0_var(--color-accent-deep)]">
-            <img src={entranceImg} alt="The Secret Library entrance" className="h-full w-full object-cover" loading="eager" />
-          </div>
-        )}
-        <div>
+      <div>
           <div className="inline-flex items-center gap-2 rounded-full bg-[var(--color-section)] px-4 py-2 text-sm font-bold text-[var(--color-primary)]">
             <Library size={16} /> The Secret Library
           </div>
           <h1 className="mt-6 font-serif text-5xl font-bold leading-tight text-[var(--color-primary-deep)]">{content.library_heading}</h1>
           <p className="mt-5 text-lg leading-8 text-[var(--color-muted)]">{content.library_paragraph}</p>
         </div>
-      </div>
 
       <div className="mt-12 flex flex-wrap gap-3">
         <button

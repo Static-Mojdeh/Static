@@ -16,7 +16,6 @@ export type Appearance = {
   gold: string;
   motion: MotionMode;
   wallpaperUrl: string;
-  hideDecorativeImages: boolean;
 };
 
 export const DEFAULT_APPEARANCE: Appearance = {
@@ -33,7 +32,6 @@ export const DEFAULT_APPEARANCE: Appearance = {
   gold: '#f6d788',
   motion: 'lively',
   wallpaperUrl: '',
-  hideDecorativeImages: false,
 };
 
 export const APPEARANCE_PRESETS: Record<string, Appearance> = {
@@ -115,24 +113,20 @@ export const APPEARANCE_PRESETS: Record<string, Appearance> = {
 const settingKeys: Array<keyof Appearance> = [
   'page', 'surface', 'primary', 'primaryDeep', 'accent', 'accentDeep',
   'ink', 'muted', 'border', 'section', 'gold', 'motion',
-  'wallpaperUrl', 'hideDecorativeImages',
+  'wallpaperUrl',
 ];
 
 export function appearanceFromSettings(settings: SiteSetting[]): Appearance {
   const values: Partial<Appearance> = {};
   for (const setting of settings) {
     if (settingKeys.includes(setting.key as keyof Appearance)) {
-      if (setting.key === 'hideDecorativeImages') {
-        values.hideDecorativeImages = setting.value === 'true';
-      } else {
-        (values as Record<string, unknown>)[setting.key] = setting.value;
-      }
+      (values as Record<string, unknown>)[setting.key] = setting.value;
     }
   }
 
   const appearance = { ...DEFAULT_APPEARANCE, ...values };
   for (const key of settingKeys) {
-    if (key === 'motion' || key === 'wallpaperUrl' || key === 'hideDecorativeImages') continue;
+    if (key === 'motion' || key === 'wallpaperUrl') continue;
     if (!/^#[0-9a-fA-F]{6}$/.test(appearance[key])) appearance[key] = DEFAULT_APPEARANCE[key];
   }
   if (!['calm', 'lively', 'still'].includes(appearance.motion)) appearance.motion = DEFAULT_APPEARANCE.motion;
@@ -153,7 +147,6 @@ export const appearanceSettingDescriptions: Record<keyof Appearance, string> = {
   gold: 'Highlight and reward color',
   motion: 'Animation style across the site',
   wallpaperUrl: 'Full-page background wallpaper image URL',
-  hideDecorativeImages: 'Hide gold-bordered decorative images',
 };
 
 export function appearanceCssVariables(appearance: Appearance): Record<string, string> {

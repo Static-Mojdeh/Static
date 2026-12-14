@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase, type Series, type Book, type CinemaVideo, type Game, type SiteSection, type SiteAsset, type SiteSetting } from '@/lib/supabase';
+import { supabase, type Series, type Book, type CinemaVideo, type Game, type SiteSection, type SiteSetting } from '@/lib/supabase';
 import { getCached, setCached } from '@/lib/cache';
 import { contentFromSettings } from '@/lib/content';
 
@@ -67,41 +67,6 @@ export function useSiteSettings() {
 export function useSiteContent() {
   const { settings, loading } = useSiteSettings();
   return { content: contentFromSettings(settings), loading };
-}
-
-export function useSiteAssets() {
-  const [assets, setAssets] = useState<Record<string, SiteAsset>>({});
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const loadAssets = async () => {
-      const { data, error } = await supabase.from('site_assets').select('*');
-      if (!error && data) {
-        const map: Record<string, SiteAsset> = {};
-        for (const asset of data as SiteAsset[]) map[asset.slot] = asset;
-        setAssets(map);
-        setCached('site_assets', map);
-      }
-      setLoading(false);
-    };
-
-    const handleAssetsUpdate = () => {
-      setLoading(true);
-      void loadAssets();
-    };
-
-    const cached = getCached<Record<string, SiteAsset>>('site_assets');
-    if (cached) {
-      setAssets(cached);
-      setLoading(false);
-    } else {
-      void loadAssets();
-    }
-    window.addEventListener('site-assets-updated', handleAssetsUpdate);
-    return () => window.removeEventListener('site-assets-updated', handleAssetsUpdate);
-  }, []);
-
-  return { assets, loading };
 }
 
 export function useSeries(level?: string) {

@@ -101,14 +101,6 @@ export type SiteSection = {
   description: string | null;
 };
 
-export type SiteAsset = {
-  id: string;
-  slot: string;
-  label: string;
-  url: string;
-  alt_text: string | null;
-};
-
 export type SiteSetting = {
   key: string;
   value: string;

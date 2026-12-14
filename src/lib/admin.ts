@@ -6,7 +6,6 @@ import type {
   CinemaVideo,
   Game,
   SiteSection,
-  SiteAsset,
   SiteSetting,
   ProfileRow,
   ReadingProgress,
@@ -152,24 +151,6 @@ export function useAdminSections() {
 
   const refresh = () => setRefreshKey((k) => k + 1);
   return { sections, loading, refresh };
-}
-
-export function useAdminAssets() {
-  const [assets, setAssets] = useState<SiteAsset[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshKey, setRefreshKey] = useState(0);
-
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      const { data, error } = await supabase.from('site_assets').select('*').order('label', { ascending: true });
-      if (!error && data) setAssets(data as SiteAsset[]);
-      setLoading(false);
-    })();
-  }, [refreshKey]);
-
-  const refresh = () => setRefreshKey((k) => k + 1);
-  return { assets, loading, refresh };
 }
 
 export function useAdminSettings() {
