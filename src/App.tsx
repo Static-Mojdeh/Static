@@ -628,6 +628,12 @@ function LibraryPage() {
             .ml-walk-panel .ml-pill{font-size:12px;padding:6px 9px;min-height:34px;white-space:nowrap}
             .ml-walk-hint{color:#fff0ca;background:#261a13e8;font-size:12px;padding:7px 9px;border:1px solid #a77e49;border-radius:5px}
             .ml-walk-hint--touch{display:none}
+            #magic-library-room .ml-walk-floor--upper .ml-walk-shelf .ml-case{align-self:stretch;display:grid;grid-template-rows:max-content 1fr}
+            #magic-library-room .ml-walk-floor--upper .ml-walk-shelf .ml-case .ml-ledges{height:clamp(100px,24cqh,177px);min-height:0}
+            #magic-library-room .ml-walk-floor--upper .ml-walk-shelf .ml-empty{align-self:center}
+            @media(max-width:720px){#magic-library-room .ml-walk-floor--upper .ml-walk-shelf .ml-case .ml-ledges{height:clamp(94px,17cqh,138px)}}
+            #magic-library-room .ml-walk-flight .ml-walk-bridge-art{position:absolute;inset:0;display:block;pointer-events:none;opacity:.42;animation:none!important;background-position:center 15%;mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent)}
+            #magic-library-room .ml-walk-flight .ml-walk-bridge-art:after{display:none}
             @media(pointer:coarse){.ml-walk-hint--touch{display:inline}.ml-walk-hint--wheel{display:none}}
             @media(max-width:720px){#magic-library-room .ml-walk .ml-walk-floor{background-position:38% center}.ml-walk-shelf{width:83%;left:8.5%;bottom:19.4%}.ml-walk-shelf .ml-spine{height:clamp(94px,17cqh,138px);flex-basis:clamp(48px,15cqw,66px)}.ml-walk-floor--upper .ml-case:first-of-type .ml-ledges{min-height:clamp(94px,17cqh,138px)}.ml-walk-flight svg{width:154%;left:-44%}.ml-walk-panel{bottom:max(33px,env(safe-area-inset-bottom))}}
         `}</style>
@@ -639,6 +645,7 @@ function LibraryPage() {
             <div className="ml-walk-shelf"><h1 className="ml-level">Pre-A1</h1>{libraryShelf('', series.filter((s) => s.cefr_level === 'Pre-A1' && s.title !== 'Little Leaves'))}</div>
           </div>
           <div className="ml-walk-flight" aria-hidden="true">
+            <div className="ml-hall ml-walk-bridge-art"/>
             <svg viewBox="0 0 1200 260" preserveAspectRatio="none">
               <defs><linearGradient id="walk-stone" x2=".25" y2="1"><stop stopColor="#73634e"/><stop offset="1" stopColor="#392c24"/></linearGradient><linearGradient id="walk-carpet"><stop stopColor="#15252f"/><stop offset=".48" stopColor="#2d5461"/><stop offset="1" stopColor="#162d39"/></linearGradient></defs>
               {Array.from({length:11}, (_, i) => { const y = i * 26 - 3; const x = 898 - 125 * Math.sin(i * Math.PI / 12); const half = 110 + i * 2; return <g key={i}><path d={`M${x-half} ${y}h${half*2}l14 29h${-half*2-28}z`} fill="url(#walk-stone)" stroke="#3b2e25" strokeWidth="2"/><path d={`M${x-half*.57} ${y}h${half*1.14}l9 28h${-half*1.14-18}z`} fill="url(#walk-carpet)" stroke="#927448" strokeWidth="1.5"/><path d={`M${x-half-10} ${y+25}h${half*2+20}`} stroke="#18171c" opacity=".55" strokeWidth="3"/></g>; })}
