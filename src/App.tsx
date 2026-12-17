@@ -319,7 +319,7 @@ function HomePage() {
               {content.home_library_cta} <ArrowRight size={17} />
             </button>
           </div>
-        </div>
+        
       </section>
 
       <section className="bg-[var(--color-section)] px-5 py-16 lg:px-8">
