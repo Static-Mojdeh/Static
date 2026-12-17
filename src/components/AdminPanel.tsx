@@ -234,7 +234,7 @@ function LibraryManager() {
 function SeriesEditor({ series, onClose }: { series?: Series; onClose: () => void }) {
   const [title, setTitle] = useState(series?.title || '');
   const [cefr, setCefr] = useState(series?.cefr_level || 'Pre-A1');
-  const [ageRange, setAgeRange] = useState(series?.age_range || '');
+  const [ageRange, setAgeRange] = useState(series?.age_range || ''); const [readingStage, setReadingStage] = useState((series as { reading_stage?: string } | undefined)?.reading_stage ?? '');
   const [description, setDescription] = useState(series?.description || '');
   const [coverUrl, setCoverUrl] = useState(series?.cover_url || '');
   const [displayOrder, setDisplayOrder] = useState(series?.display_order ?? 0);
@@ -252,7 +252,7 @@ function SeriesEditor({ series, onClose }: { series?: Series; onClose: () => voi
   const handleSave = async () => {
     setBusy(true);
     setError(null);
-    const payload = { title, cefr_level: cefr, age_range: ageRange || null, description: description || null, cover_url: coverUrl || null, display_order: displayOrder, is_active: isActive };
+    const payload = { title, cefr_level: cefr, reading_stage: cefr === 'Pre-A1' ? null : readingStage || null, age_range: ageRange || null, description: description || null, cover_url: coverUrl || null, display_order: displayOrder, is_active: isActive };
     const { error: upErr } = series
       ? await supabase.from('series').update(payload).eq('id', series.id)
       : await supabase.from('series').insert(payload);
