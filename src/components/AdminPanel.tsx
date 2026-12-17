@@ -273,7 +273,7 @@ function SeriesEditor({ series, onClose }: { series?: Series; onClose: () => voi
             </select>
           </Field>
           <Field label="Age Range"><input className={inputClass} value={ageRange} onChange={(e) => setAgeRange(e.target.value)} placeholder="e.g. Ages 4-8" /></Field>
-          {cefr !== "Pre-A1" && <Field label="Reading Stage"><select aria-label="Reading Stage" className={inputClass} value={readingStage} onChange={(e) => setReadingStage(e.target.value)}><option value="">Not assigned</option><option value="easy">Easy</option><option value="core">Core</option></select></Field>}<input className={inputClass} value={ageRange} onChange={(e) => setAgeRange(e.target.value)} placeholder="e.g. Ages 4-8" /></Field>
+          {cefr !== "Pre-A1" && <Field label="Reading Stage"><select aria-label="Reading Stage" className={inputClass} value={readingStage} onChange={(e) => setReadingStage(e.target.value)}><option value="">Not assigned</option><option value="easy">Easy</option><option value="core">Core</option></select></Field>}
         </div>
         <Field label="Description"><textarea className={inputClass} rows={3} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
         <Field label="Cover Image">
