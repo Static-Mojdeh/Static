@@ -374,11 +374,11 @@ function HomePage() {
 function LibraryPage() {
   const navigate = useNavigate();
   const { content } = useSiteContent();
-  const [selectedLevel, setSelectedLevel] = useState<string | undefined>(undefined);
+  const [selectedLevel, setSelectedLevel] = useState<string | undefined>(undefined); const [selectedStage, setSelectedStage] = useState<'easy' | 'core' | undefined>();
   const { series, loading: seriesLoading } = useSeries(selectedLevel);
   const [openSeries, setOpenSeries] = useState<string | null>(null);
   const { books, loading: booksLoading } = useBooks(openSeries ?? undefined);
-  const [openBook, setOpenBook] = useState<Book | null>(null);
+  const [openBook, setOpenBook] = useState<Book | null>(null); const stageOf = (item: { cefr_level: string }) => item.cefr_level === 'Pre-A1' ? undefined : (item as { reading_stage?: 'easy' | 'core' }).reading_stage; const displayedSeries = selectedStage ? series.filter((item) => stageOf(item) === selectedStage) : series; const chooseLevel = (level?: string) => { setSelectedLevel(level); setSelectedStage(undefined); setOpenSeries(null); setOpenBook(null); };
 
   return (
     <section className="static-library-page mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-12">
@@ -392,15 +392,15 @@ function LibraryPage() {
 
       <div className="mt-12 flex flex-wrap gap-3">
         <button
-          onClick={() => setSelectedLevel(undefined)}
+          onClick={() => chooseLevel()}
           className={`rounded-full px-5 py-2.5 text-sm font-bold transition ${!selectedLevel ? 'bg-[var(--color-primary)] text-white' : 'border border-[var(--color-border)] text-[var(--color-muted)] hover:bg-[var(--color-surface)]'}`}
         >
           All levels
         </button>
-        {levels.map((level) => (
+        {['Pre-A1', 'A1', 'A2', 'B1', 'B2', 'C1'].map((cefr) => ({ cefr, label: cefr, tone: '' })).map((level) => (
           <button
             key={level.label}
-            onClick={() => setSelectedLevel(level.cefr)}
+            aria-pressed={selectedLevel === level.cefr} onClick={() => chooseLevel(level.cefr)}
             className={`rounded-full px-5 py-2.5 text-sm font-bold transition ${selectedLevel === level.cefr ? 'bg-[var(--color-primary)] text-white' : 'border border-[var(--color-border)] text-[var(--color-muted)] hover:bg-[var(--color-surface)]'}`}
           >
             {level.tone} {level.label}
@@ -408,7 +408,7 @@ function LibraryPage() {
         ))}
       </div>
 
-      {openBook ? (
+      {selectedLevel && selectedLevel !== 'Pre-A1' && <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Reading stage"><span className="mr-1 text-sm font-bold">{selectedLevel} reading stage:</span>{([['All books', undefined], ['Easy', 'easy'], ['Core', 'core']] as const).map(([label, stage]) => <button key={label} type="button" aria-pressed={selectedStage === stage} className={selectedStage === stage ? 'rounded-full bg-[#174454] px-4 py-2 text-sm font-bold text-white' : 'rounded-full border border-[#9bb9c9] bg-white px-4 py-2 text-sm font-bold text-[#174454]'} onClick={() => { setSelectedStage(stage); setOpenSeries(null); setOpenBook(null); }}>{label}</button>)}</div>} {openBook ? (
         <BookReader book={openBook} onClose={() => setOpenBook(null)} />
       ) : openSeries ? (
         <div className="mt-10">
@@ -455,7 +455,7 @@ function LibraryPage() {
         <div className="mt-10">
           {seriesLoading ? (
             <p className="text-[var(--color-muted)]">Loading shelves...</p>
-          ) : series.length === 0 ? (
+          ) : displayedSeries.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] p-10 text-center">
               <Library className="mx-auto text-[var(--color-accent-deep)]" size={36} strokeWidth={1.5} />
               <p className="mt-4 font-serif text-xl font-bold text-[var(--color-primary-deep)]">Shelves are being arranged!</p>
@@ -463,10 +463,10 @@ function LibraryPage() {
             </div>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {series.map((s) => (
+              {displayedSeries.map((s) => (
                 <button key={s.id} onClick={() => setOpenSeries(s.id)} className="library-shelf text-left">
                   <div className="flex items-center justify-between">
-                    <span className="rounded-full bg-[var(--color-gold)] px-3 py-1 text-xs font-bold text-[var(--color-accent-deep)]">{s.cefr_level}</span>
+                    <span className="rounded-full bg-[var(--color-gold)] px-3 py-1 text-xs font-bold text-[var(--color-accent-deep)]">{s.cefr_level}{stageOf(s) ? (stageOf(s) === 'easy' ? ' · Easy' : ' · Core') : ''}</span>
                     {s.age_range && <span className="text-xs font-semibold text-[var(--color-muted)]">{s.age_range}</span>}
                   </div>
                   <h3 className="mt-5 font-serif text-2xl font-bold text-[var(--color-primary-deep)]">{s.title}</h3>
