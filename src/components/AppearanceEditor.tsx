@@ -65,7 +65,7 @@ export default function AppearanceEditor({ settings, refreshSettings }: {
     setAppearance({ ...DEFAULT_APPEARANCE });
   };
 
-  const clearWallpaper = () => setAppearance((current) => ({ ...current, wallpaperUrl: '' }));
+  const handleWallpaperUpload = async (file: File) => {
     const url = await uploadFile(file, `site-assets/wallpaper-${Date.now()}-${file.name}`);
     if (!url) return;
     setAppearance((current) => ({ ...current, wallpaperUrl: url }));
