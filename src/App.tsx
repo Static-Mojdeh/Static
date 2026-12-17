@@ -607,6 +607,22 @@ function LibraryPage() {
             
       
             #magic-library-room .ml-walk > .ml-walk-floor,#magic-library-room .ml-walk > .ml-walk-flight{display:none!important}
+            .ml-continuous-world.ml-world-extended{--ext-height:calc(var(--art-width)*2.866667);--ext-overlap:calc(var(--art-width)*.031);--upper-focus:72cqh;--whole-height:calc(var(--art-height) + var(--ext-height) - var(--ext-overlap));--art-offset:calc(var(--upper-focus) - var(--ext-height)*.1785);height:calc(var(--whole-height) + var(--art-offset) + var(--art-tail))}
+            .ml-world-extended>.ml-continuous-painting{top:calc(var(--art-offset) + var(--ext-height) - var(--ext-overlap));box-shadow:none}
+            .ml-world-extended>.ml-extension-painting{top:var(--art-offset);height:var(--ext-height);z-index:1;pointer-events:none}
+            .ml-extension-painting>img{mask-image:linear-gradient(black 98.92%,transparent 100%)}
+            .ml-extension-shelf{bottom:auto;transform:translateY(-100%);grid-template-columns:1fr 1fr;column-gap:8%;row-gap:3px;pointer-events:auto}
+            #magic-library-room .ml-extension-shelf .ml-level{font-size:clamp(15px,calc(var(--art-width)*.027),32px);margin:0 auto 3px}
+            #magic-library-room .ml-extension-shelf .ml-case::before{display:none!important}
+            #magic-library-room .ml-extension-shelf .ml-ledges{height:clamp(35px,calc(var(--art-width)*.065),83px)}
+            #magic-library-room .ml-extension-shelf .ml-spine{flex-basis:clamp(29px,calc(var(--art-width)*.058),70px)}
+            #magic-library-room .ml-extension-shelf .ml-spine-lettering{font-size:clamp(7px,calc(var(--art-width)*.0095),12px)}
+            #magic-library-room .ml-extension-shelf[data-level='A2'] .ml-level{background:linear-gradient(#d0e8fb,#83acd2);color:#162c53}
+            #magic-library-room .ml-extension-shelf[data-level='B1'] .ml-level{background:linear-gradient(#f9d4ae,#d88c61);color:#472216}
+            #magic-library-room .ml-extension-shelf[data-level='B2'] .ml-level{background:linear-gradient(#ffeeaa,#d9a355);color:#4b3015}
+            #magic-library-room .ml-extension-shelf[data-level='C1'] .ml-level{background:linear-gradient(#eecfe2,#c58cae);color:#412037}
+            #magic-library-room .ml-extension-shelf[data-level='C2'] .ml-level{background:linear-gradient(#fff4d6,#e3c78b);color:#4a3319}
+            @media(max-width:720px){.ml-continuous-world.ml-world-extended{--upper-focus:53cqh}.ml-extension-shelf{column-gap:6%}}
             .ml-continuous-world{--art-width:min(100cqw,187cqh);--art-height:calc(var(--art-width) * 1.5);--upper-focus:67cqh;--lower-clearance:31cqh;--art-offset:calc(var(--upper-focus) - var(--art-height) * .348);--art-tail:calc(var(--lower-clearance) - var(--art-height) * .236);position:relative;flex:0 0 auto;width:100%;height:calc(var(--art-height) + var(--art-offset) + var(--art-tail));overflow:hidden;background:radial-gradient(ellipse at center,#332b21,#110e0d 76%)}
             .ml-continuous-painting{position:absolute;top:var(--art-offset);left:50%;width:var(--art-width);height:var(--art-height);transform:translateX(-50%);box-shadow:0 0 36px #000a}
             .ml-continuous-painting>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
@@ -655,11 +671,11 @@ function LibraryPage() {
             @media(pointer:coarse){.ml-walk-hint--touch{display:inline}.ml-walk-hint--wheel{display:none}}
             @media(max-width:720px){#magic-library-room .ml-walk .ml-walk-floor{background-position:38% center}.ml-walk-shelf{width:83%;left:8.5%;bottom:19.4%}.ml-walk-shelf .ml-spine{height:clamp(94px,17cqh,138px);flex-basis:clamp(48px,15cqw,66px)}.ml-walk-floor--upper .ml-case:first-of-type .ml-ledges{min-height:clamp(94px,17cqh,138px)}.ml-walk-flight svg{width:154%;left:-44%}.ml-walk-panel{bottom:max(33px,env(safe-area-inset-bottom))}}
         `}</style>
-        {walkTrial && <div id="library-walk-scroll" className="ml-walk" role="region" aria-label="Staircase between Pre-A1 and A1" tabIndex={0}
+        {walkTrial && <div id="library-walk-scroll" className="ml-walk" role="region" aria-label="Library staircase from Pre-A1 to C2" tabIndex={0}
           onWheel={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()}
           onScroll={(e) => walkScrolled(e.currentTarget.scrollTop)}>
-          <div className="ml-continuous-world">
+          <div className="ml-continuous-world ml-world-extended">
             <div className="ml-continuous-painting">
               <img src="/the-static-stairwell.svg" alt="" width={940} height={1410} draggable={false} />
               <section className="ml-continuous-shelf ml-continuous-shelf--lower" aria-label="Pre-A1 landing">
@@ -671,6 +687,22 @@ function LibraryPage() {
                 {libraryShelf('Easy', series.filter((s) => s.cefr_level === 'A1' && stageOfRoomSeries(s) === 'easy'))}
                 {libraryShelf('Core', series.filter((s) => s.cefr_level === 'A1' && stageOfRoomSeries(s) === 'core'))}
               </section>
+            </div>
+            <div className="ml-continuous-painting ml-extension-painting">
+              <img src="/the-static-upper-stairwell.svg" alt="" width={660} height={1892} loading="lazy" draggable={false} />
+              {[
+                {level:'A2', ledge:95.15, left:18.8, width:53.3},
+                {level:'B1', ledge:78.65, left:19.2, width:53.4},
+                {level:'B2', ledge:63.5, left:19, width:53.3},
+                {level:'C1', ledge:40.28, left:14.8, width:57.4},
+                {level:'C2', ledge:17.85, left:17.8, width:60.8},
+              ].map(({level, ledge, left, width}) => (
+                <section key={level} className="ml-continuous-shelf ml-extension-shelf" data-level={level} aria-label={level + ' landing'} style={{top:ledge+'%',left:left+'%',width:width+'%'}}>
+                  <h1 className="ml-level">{level}</h1>
+                  {libraryShelf('Easy', series.filter((s) => s.cefr_level === level && stageOfRoomSeries(s) === 'easy'))}
+                  {libraryShelf('Core', series.filter((s) => s.cefr_level === level && stageOfRoomSeries(s) === 'core'))}
+                </section>
+              ))}
             </div>
           </div>
           <div className="ml-hall ml-walk-floor" aria-label="Pre-A1 landing">
