@@ -606,6 +606,24 @@ function LibraryPage() {
             #magic-library-room .ml-case[aria-label='More stories shelf']{display:none!important}
             
       
+            #magic-library-room .ml-walk > .ml-walk-floor,#magic-library-room .ml-walk > .ml-walk-flight{display:none!important}
+            .ml-continuous-world{--art-width:min(100cqw,187cqh);--art-height:calc(var(--art-width) * 1.5);--upper-focus:67cqh;--lower-clearance:31cqh;--art-offset:calc(var(--upper-focus) - var(--art-height) * .348);--art-tail:calc(var(--lower-clearance) - var(--art-height) * .236);position:relative;flex:0 0 auto;width:100%;height:calc(var(--art-height) + var(--art-offset) + var(--art-tail));overflow:hidden;background:radial-gradient(ellipse at center,#332b21,#110e0d 76%)}
+            .ml-continuous-painting{position:absolute;top:var(--art-offset);left:50%;width:var(--art-width);height:var(--art-height);transform:translateX(-50%);box-shadow:0 0 36px #000a}
+            .ml-continuous-painting>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+            .ml-continuous-shelf{position:absolute;display:grid;align-content:end;gap:8px;color:#fff2d1}
+            .ml-continuous-shelf--lower{left:16%;width:49%;bottom:23.65%}
+            .ml-continuous-shelf--upper{left:14.5%;width:54%;bottom:65.2%;grid-template-columns:1fr 1fr;gap:8px 12%}
+            #magic-library-room .ml-continuous-shelf .ml-level{grid-column:1/-1;justify-self:center;margin:0 auto clamp(4px,1cqh,10px);font-size:clamp(16px,calc(var(--art-width)*.035),37px);padding:.13em .52em}
+            #magic-library-room .ml-continuous-shelf--upper .ml-level{background:linear-gradient(145deg,#e5ead4,#91bca8);color:#12342f}
+            #magic-library-room .ml-continuous-shelf .ml-case{min-height:0;padding:0;align-self:stretch;display:grid;grid-template-rows:max-content 1fr;border:0;background:none;box-shadow:none}
+            #magic-library-room .ml-continuous-shelf--lower .ml-case{display:block}
+            #magic-library-room .ml-continuous-shelf .ml-plaque{justify-self:center;width:max-content;margin:0 auto 3px;font-size:clamp(9px,calc(var(--art-width)*.015),14px);padding:2px 7px}
+            #magic-library-room .ml-continuous-shelf .ml-ledges{height:clamp(56px,calc(var(--art-width)*.15),148px);min-height:0;display:flex;justify-content:center;align-items:flex-end;gap:clamp(4px,.6cqw,9px);padding:0;overflow-x:auto}
+            #magic-library-room .ml-continuous-shelf .ml-empty{align-self:center;text-align:center;font-size:clamp(8px,1.05cqw,13px)}
+            #magic-library-room .ml-continuous-shelf .ml-spine{flex:0 0 clamp(32px,calc(var(--art-width)*.083),82px);height:100%;margin:0}
+            #magic-library-room .ml-continuous-shelf .ml-spine-art{height:50%}
+            #magic-library-room .ml-continuous-shelf .ml-spine-lettering{font-size:clamp(7px,calc(var(--art-width)*.011),13px);line-height:1.05}
+            @media(max-width:720px){.ml-continuous-world{--upper-focus:48cqh;--lower-clearance:37cqh}}
             #magic-library-room .ml-walk {position:absolute;inset:0;z-index:2;display:flex;flex-direction:column-reverse;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#b98c4c #20170f;background:#20170f;outline:none;scroll-behavior:auto}
             #magic-library-room:has(.ml-walk) > .ml-hall,#magic-library-room:has(.ml-walk) > .ml-controls{display:none}
             #magic-library-room .ml-walk .ml-walk-floor{position:relative;inset:auto;flex:0 0 100%;height:100%;min-height:100%;display:block;padding:0;overflow:hidden;animation:none!important;transform:none!important}
@@ -641,6 +659,20 @@ function LibraryPage() {
           onWheel={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()}
           onScroll={(e) => walkScrolled(e.currentTarget.scrollTop)}>
+          <div className="ml-continuous-world">
+            <div className="ml-continuous-painting">
+              <img src="/the-static-stairwell.svg" alt="" width={940} height={1410} draggable={false} />
+              <section className="ml-continuous-shelf ml-continuous-shelf--lower" aria-label="Pre-A1 landing">
+                <h1 className="ml-level">Pre-A1</h1>
+                {libraryShelf('', series.filter((s) => s.cefr_level === 'Pre-A1' && s.title !== 'Little Leaves'))}
+              </section>
+              <section className="ml-continuous-shelf ml-continuous-shelf--upper" aria-label="A1 landing">
+                <h1 className="ml-level">A1</h1>
+                {libraryShelf('Easy', series.filter((s) => s.cefr_level === 'A1' && stageOfRoomSeries(s) === 'easy'))}
+                {libraryShelf('Core', series.filter((s) => s.cefr_level === 'A1' && stageOfRoomSeries(s) === 'core'))}
+              </section>
+            </div>
+          </div>
           <div className="ml-hall ml-walk-floor" aria-label="Pre-A1 landing">
             <div className="ml-walk-shelf"><h1 className="ml-level">Pre-A1</h1>{libraryShelf('', series.filter((s) => s.cefr_level === 'Pre-A1' && s.title !== 'Little Leaves'))}</div>
           </div>
