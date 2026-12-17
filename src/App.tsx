@@ -535,6 +535,8 @@ function LibraryPage() {
         #magic-library-room:not([aria-label$="Pre-A1"]) .ml-case:not([aria-label="More stories shelf"]) .ml-spine-lettering{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;flex:0 1 auto;align-self:stretch;margin:auto 0;text-align:center;font-size:clamp(11px,1vw,14px);line-height:1.12;overflow:hidden;overflow-wrap:normal;padding:2px 0 0;text-wrap:balance}
         @media(max-height:540px){#magic-library-room:not([aria-label$="Pre-A1"]) .ml-case:not([aria-label="More stories shelf"]) .ml-spine-lettering{-webkit-line-clamp:3}}
 
+        #magic-library-room:not([aria-label$="Pre-A1"]) .ml-case:not([aria-label="More stories shelf"]) .ml-spine-lettering{font-size:clamp(10px,.91vw,13px);letter-spacing:-.018em}
+
       `}</style>
       <div className="ml-hall" key={activeLibraryLevel}>
         <svg className="ml-windows" aria-hidden="true" viewBox="0 0 1100 650" preserveAspectRatio="xMidYMid slice">
