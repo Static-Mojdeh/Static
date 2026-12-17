@@ -501,6 +501,10 @@ function LibraryPage() {
           #magic-library-room[aria-label$="Pre-A1"] .ml-level{margin-bottom:24px}
         }
 
+        .ml-stairs{grid-column:2;grid-row:1}
+        #magic-library-room[aria-label$="Pre-A1"] .ml-landing{bottom:calc(50% - max(17.3cqw,30.76cqh))}
+        @media(max-width:720px){#magic-library-room[aria-label$="Pre-A1"] .ml-landing{bottom:19.4%}}
+
       `}</style>
       <div className="ml-hall" key={activeLibraryLevel}>
         <svg className="ml-windows" aria-hidden="true" viewBox="0 0 1100 650" preserveAspectRatio="xMidYMid slice">
