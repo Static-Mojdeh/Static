@@ -439,7 +439,9 @@ function LibraryPage() {
         for (let i = 0; i < data.length; i++) { prev = .84 * prev + .16 * (Math.random() * 2 - 1); data[i] = prev; }
         Object.assign(stepAudio, {ctx, bus, noise});
       }
-      stepAudio.bus?.gain.setTargetAtTime(.43, stepAudio.ctx.currentTime, .02);
+      const audio = stepAudio.ctx;
+      if (!audio) return;
+      await audio.resume();
       stepAudio.bus?.gain.setTargetAtTime(.43, audio.currentTime, .02);
       stepAudio.since = 0;
       setStepsOn(true);
@@ -603,7 +605,7 @@ function LibraryPage() {
             /* Keep legacy shelf data intact, but show only the new library shelves. */
             #magic-library-room .ml-case[aria-label='More stories shelf']{display:none!important}
             
-      `
+      
             #magic-library-room .ml-walk {position:absolute;inset:0;z-index:2;display:flex;flex-direction:column-reverse;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#b98c4c #20170f;background:#20170f;outline:none;scroll-behavior:auto}
             #magic-library-room:has(.ml-walk) > .ml-hall,#magic-library-room:has(.ml-walk) > .ml-controls{display:none}
             #magic-library-room .ml-walk .ml-walk-floor{position:relative;inset:auto;flex:0 0 100%;height:100%;min-height:100%;display:block;padding:0;overflow:hidden;animation:none!important;transform:none!important}
