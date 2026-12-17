@@ -428,7 +428,7 @@ function LibraryPage() {
       return;
     }
     try {
-      if (!stepAudio.ctx) {
+      if (!stepAudio.ctx || stepAudio.ctx.state === 'closed') {
         const AudioCtor = window.AudioContext || (window as Window & {webkitAudioContext?: typeof AudioContext}).webkitAudioContext;
         if (!AudioCtor) return;
         const ctx = new AudioCtor();
