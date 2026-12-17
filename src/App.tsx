@@ -479,6 +479,28 @@ function LibraryPage() {
         .ml-spine-art img{transform:scale(1.17);transform-origin:50% 70%}
         @media(max-width:720px){.ml-hall{grid-template-columns:minmax(0,1fr) 19%;background-position:60% center}.ml-landing{margin-left:0;width:100%;margin-top:2vh}.ml-peek{left:0;top:12%}.ml-climb{right:0}}
 
+        /* Seat the Pre-A1 spines on the shelf built into the backdrop. */
+        .ml-hall{container-type:size}
+        .ml-spine{position:relative;flex:0 0 clamp(69px,8.5vw,111px);height:clamp(125px,27vh,215px);min-height:0;padding:12px 5px 11px;border-radius:7px 10px 9px 6px;border-left:3px solid #ebd0a16e;border-right:2px solid #1b0e0a;box-shadow:inset 4px 0 5px #ffffff36,inset -8px 0 9px #0007,2px 1px 3px #0e080ba0,5px 8px 9px #0e080b72}
+        .ml-spine::before,.ml-spine::after{content:'';position:absolute;left:0;right:0;height:3px;pointer-events:none;background:linear-gradient(90deg,#a97838,#efd69a 32%,#af7a3d 67%,#614221);box-shadow:0 1px 2px #1c100d88}
+        .ml-spine::before{top:6px}.ml-spine::after{bottom:6px}
+        .ml-spine-art{height:54%;min-height:0;flex:none;overflow:hidden;border:1px solid #e3b87dbb;border-radius:4px 5px 3px 3px}
+        .ml-spine-art img{width:100%;height:100%;object-fit:cover;object-position:center 73%;transform:scale(1.43);transform-origin:50% 79%}
+        .ml-spine-lettering{font-size:clamp(12px,1.3vw,17px);font-weight:700;line-height:1.06;padding:4px 0 0;text-wrap:balance}
+        .ml-ledges{align-items:flex-end}
+        .ml-case:has(.ml-empty) .ml-ledges{min-height:31px;padding-block:3px}
+        #magic-library-room[aria-label$="Pre-A1"] .ml-spine[title="Little Leaves"]{display:none}
+        #magic-library-room[aria-label$="Pre-A1"] .ml-landing{position:absolute;left:calc(50% - max(26cqw,46.22cqh));bottom:calc(50% - max(16cqw,28.44cqh));width:max(33cqw,58.67cqh);max-height:none;margin:0;padding:0 2px;overflow:visible}
+        #magic-library-room[aria-label$="Pre-A1"] .ml-case{border:0;background:none;box-shadow:none;padding:0;margin:0}
+        #magic-library-room[aria-label$="Pre-A1"] .ml-ledges{justify-content:center;align-items:flex-end;gap:clamp(4px,.8vw,11px);min-height:0;padding:4px 1px 1px}
+        #magic-library-room[aria-label$="Pre-A1"] .ml-level{margin-bottom:clamp(12px,3.1vh,38px);font-size:clamp(24px,3vw,42px)}
+        @media(max-width:720px){
+          #magic-library-room[aria-label$="Pre-A1"] .ml-hall{background-position:38% center}
+          #magic-library-room[aria-label$="Pre-A1"] .ml-landing{left:9%;width:79%;bottom:21.5%;margin:0}
+          .ml-spine{flex-basis:clamp(66px,19vw,92px);height:clamp(110px,22vh,175px)}
+          #magic-library-room[aria-label$="Pre-A1"] .ml-level{margin-bottom:24px}
+        }
+
       `}</style>
       <div className="ml-hall" key={activeLibraryLevel}>
         <svg className="ml-windows" aria-hidden="true" viewBox="0 0 1100 650" preserveAspectRatio="xMidYMid slice">
