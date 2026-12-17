@@ -65,3 +65,31 @@
   user-select: none;
   -webkit-user-drag: none;
 }
+
+
+/* Home and Library use their own palettes; no decorative image files. */
+.static-home-hero {
+  background: radial-gradient(ellipse at 91% 16%, #594477 0, transparent 45%), linear-gradient(118deg, #2d203d, #382950 72%);
+  color: #fff8ee;
+}
+.static-home-hero > div { max-width: 74rem; margin-inline: auto; }
+.static-home-hero h1 { color: #fff8ee; font-size: clamp(2.8rem, 6vw, 5.25rem); max-width: 17ch; text-wrap: balance; }
+.static-home-hero > div > p { color: #f0e4f3; }
+.static-home-hero > div > div:first-child { background: #4d3a61; color: #ffebcc; border-color: #806c93; }
+.static-home-hero button:first-of-type { background: #f9bea5; color: #352236; box-shadow: 0 5px 0 #c17d6d; }
+.static-home-hero button:first-of-type:hover { background: #ffd3bd; }
+.static-home-hero button:nth-of-type(2) { color: #fff8ee; border-color: #8d79a3; background: #514065; }
+.static-home-hero button:nth-of-type(2):hover { background: #614d76; }
+.static-home-hero + section { background: #fff8ee; }
+.static-home-hero + section h2 { color: #30243e; }
+main:has(.static-library-page) { background: #eef5f8; }
+.static-library-page { --color-primary: #174454; --color-primary-deep: #19374c; --color-muted: #384f66; --color-accent-deep: #235c6b; --color-border: #cadce6; --color-surface: #ffffff; --color-section: #dceef2; }
+.static-library-page > div:first-child { padding: clamp(1.25rem, 4vw, 3rem); border-radius: 1.5rem; background: linear-gradient(110deg, #174454, #215565); }
+.static-library-page > div:first-child h1 { color: #ffffff; font-size: clamp(2.1rem, 4.5vw, 3.65rem); text-wrap: balance; }
+.static-library-page > div:first-child > p { color: #e3f4f4; max-width: 58ch; }
+.static-library-page > div:nth-child(2) { margin-top: 1.5rem; }
+.static-library-page .library-shelf { background: #fff; border-top-width: 0.32rem; border-top-color: #9bcacb; }
+.static-library-page .library-shelf:nth-child(3n+2) { border-top-color: #c9b9e9; }
+.static-library-page .library-shelf:nth-child(3n+3) { border-top-color: #edcca0; }
+.static-home-hero button:focus-visible, .static-library-page button:focus-visible { outline: 3px solid #a15472; outline-offset: 4px; }
+@media (max-width: 639px) { .static-home-hero h1 { max-width: 15ch; } .static-library-page > div:first-child { border-radius: 1.125rem; } }
