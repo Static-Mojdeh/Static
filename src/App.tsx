@@ -505,6 +505,32 @@ function LibraryPage() {
         #magic-library-room[aria-label$="Pre-A1"] .ml-landing{bottom:calc(50% - max(17.3cqw,30.76cqh))}
         @media(max-width:720px){#magic-library-room[aria-label$="Pre-A1"] .ml-landing{bottom:19.4%}}
 
+        /* One concealed landing at a time. Upper floors share the physical shelf, split into Easy and Core. */
+        #magic-library-room:not([aria-label$="Pre-A1"]) .ml-landing{position:absolute;left:calc(50% - max(26cqw,46.22cqh));bottom:calc(50% - max(17.3cqw,30.76cqh));width:max(33cqw,58.67cqh);max-height:none;margin:0;padding:0 3px;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:clamp(9px,1.2vw,18px);row-gap:clamp(7px,1.5vh,14px);align-items:end}
+        #magic-library-room:not([aria-label$="Pre-A1"]) .ml-level{grid-column:1/-1;grid-row:1;margin:0 auto 4px;box-shadow:0 4px 12px #170c0bbb,inset 0 0 0 2px #41251466}
+        #magic-library-room:not([aria-label$="Pre-A1"]) .ml-case{width:100%;min-width:0;background:none;border:none;box-shadow:none;padding:0;margin:0;grid-row:3}
+        .ml-case[aria-label="Easy shelf"]{grid-column:1}.ml-case[aria-label="Core shelf"]{grid-column:2}
+        .ml-case[aria-label="Core shelf"]::before{content:'';position:absolute;top:16px;bottom:0;left:-8px;width:5px;background:linear-gradient(90deg,#3b1b15,#b77b45 50%,#5c301d);box-shadow:0 0 5px #080506;border-radius:3px}
+        #magic-library-room:not([aria-label$="Pre-A1"]) .ml-case .ml-plaque{margin:0 auto 7px;padding:3px 12px;font-size:clamp(11px,1.35vw,16px);white-space:nowrap}
+        #magic-library-room:not([aria-label$="Pre-A1"]) .ml-ledges{min-height:clamp(110px,25.5vh,205px);justify-content:safe center;gap:clamp(3px,.55vw,8px);overflow-x:auto;overflow-y:hidden;padding:5px 2px 1px;scrollbar-width:thin}
+        #magic-library-room:not([aria-label$="Pre-A1"]) .ml-spine{flex-basis:clamp(61px,7vw,103px);height:clamp(105px,25vh,199px);min-height:0}
+        #magic-library-room:not([aria-label$="Pre-A1"]) .ml-empty{max-width:12em;align-self:center;padding:7px;line-height:1.2;font-size:clamp(11px,1.1vw,15px);text-shadow:0 2px 3px #130711}
+        #magic-library-room:not([aria-label$="Pre-A1"]) .ml-case[aria-label="More stories shelf"]{grid-row:2;grid-column:1/-1;width:auto;max-width:100%;justify-self:center;display:flex;align-items:center;gap:10px;background:#2b160eb8;border-radius:5px;border:1px solid #b47b466e;padding:2px 9px}
+        #magic-library-room:not([aria-label$="Pre-A1"]) .ml-case[aria-label="More stories shelf"] .ml-plaque{margin:0;flex:none;font-size:11px;padding:2px 7px;background:#dfba7a}
+        #magic-library-room:not([aria-label$="Pre-A1"]) .ml-case[aria-label="More stories shelf"] .ml-ledges{min-height:32px;padding:3px;justify-content:flex-start}
+        #magic-library-room:not([aria-label$="Pre-A1"]) .ml-case[aria-label="More stories shelf"] .ml-spine{height:28px;flex-basis:auto;padding:2px 9px;min-width:60px;white-space:nowrap;border-radius:4px}
+        .ml-case[aria-label="More stories shelf"] .ml-spine-art,.ml-case[aria-label="More stories shelf"] .ml-spine::before,.ml-case[aria-label="More stories shelf"] .ml-spine::after{display:none}.ml-case[aria-label="More stories shelf"] .ml-spine-lettering{font-size:11px;padding:0}
+        .ml-hall::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 86% 12%,var(--ml-window-glow,transparent),transparent 66%);mix-blend-mode:screen}.ml-stairs{z-index:1}
+        .ml-room[aria-label$=", A1"]{--ml-window-glow:#ffb76b24}.ml-room[aria-label$=", A2"]{--ml-window-glow:#35988342}.ml-room[aria-label$=", B1"]{--ml-window-glow:#5c99e14a}.ml-room[aria-label$=", B2"]{--ml-window-glow:#8563cf51}.ml-room[aria-label$=", C1"]{--ml-window-glow:#c873ab50}.ml-room[aria-label$=", C2"]{--ml-window-glow:#d2a54c53}
+        .ml-room[aria-label$=", A2"] .ml-level{background:linear-gradient(160deg,#d3eab4,#78a583)}.ml-room[aria-label$=", B1"] .ml-level{background:linear-gradient(160deg,#d9eaf9,#84a9dd)}.ml-room[aria-label$=", B2"] .ml-level{background:linear-gradient(160deg,#ece0f7,#a68bc6)}.ml-room[aria-label$=", C1"] .ml-level{background:linear-gradient(160deg,#ffdde7,#ca85ab)}
+        @media(max-width:720px){
+          #magic-library-room:not([aria-label$="Pre-A1"]) .ml-hall{background-position:38% center}
+          #magic-library-room:not([aria-label$="Pre-A1"]) .ml-landing{left:5%;width:87%;bottom:19.4%;column-gap:10px;row-gap:9px}
+          #magic-library-room:not([aria-label$="Pre-A1"]) .ml-ledges{min-height:clamp(105px,20vh,165px)}
+          #magic-library-room:not([aria-label$="Pre-A1"]) .ml-spine{flex-basis:clamp(56px,16vw,83px);height:clamp(100px,19.5vh,157px)}
+          .ml-room .ml-controls{bottom:max(42px,env(safe-area-inset-bottom))}
+        }
+
       `}</style>
       <div className="ml-hall" key={activeLibraryLevel}>
         <svg className="ml-windows" aria-hidden="true" viewBox="0 0 1100 650" preserveAspectRatio="xMidYMid slice">
