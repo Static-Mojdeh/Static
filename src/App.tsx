@@ -415,66 +415,9 @@ function LibraryPage() {
   );
   // Reversible two-floor trial; the usual library remains the default.
   const [walkTrial, setWalkTrial] = useState(false);
-  const [stepsOn, setStepsOn] = useState(false);
-  const [stepAudio] = useState(() => ({ ctx: null as AudioContext | null, noise: null as AudioBuffer | null, bus: null as GainNode | null, at: 0, y: 0, since: 0 }));
-  useEffect(() => () => { if (stepAudio.ctx) void stepAudio.ctx.close().catch(() => {}); }, [stepAudio]);
   useEffect(() => {
     if (walkTrial && !openBook && !openSeries) document.getElementById('library-walk-scroll')?.focus({preventScroll:true});
   }, [walkTrial, openBook, openSeries]);
-  const toggleSteps = async () => {
-    if (stepsOn) {
-      if (stepAudio.bus && stepAudio.ctx) stepAudio.bus.gain.setTargetAtTime(0, stepAudio.ctx.currentTime, .015);
-      setStepsOn(false);
-      return;
-    }
-    try {
-      if (!stepAudio.ctx || stepAudio.ctx.state === 'closed') {
-        const AudioCtor = window.AudioContext || (window as Window & {webkitAudioContext?: typeof AudioContext}).webkitAudioContext;
-        if (!AudioCtor) return;
-        const ctx = new AudioCtor();
-        const bus = ctx.createGain();
-        bus.gain.value = 0;
-        bus.connect(ctx.destination);
-        const noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .21), ctx.sampleRate);
-        const data = noise.getChannelData(0);
-        let prev = 0;
-        for (let i = 0; i < data.length; i++) { prev = .84 * prev + .16 * (Math.random() * 2 - 1); data[i] = prev; }
-        Object.assign(stepAudio, {ctx, bus, noise});
-      }
-      const audio = stepAudio.ctx;
-      if (!audio) return;
-      await audio.resume();
-      stepAudio.bus?.gain.setTargetAtTime(.82, audio.currentTime, .009);
-      stepAudio.since = 0;
-      setStepsOn(true);
-      walkScrolled(stepAudio.y, true);
-    } catch { setStepsOn(false); }
-  };
-  const walkScrolled = (y: number, sample = false) => {
-    const distance = Math.min(115, Math.abs(y - stepAudio.y));
-    stepAudio.y = y;
-    const { ctx, noise, bus } = stepAudio;
-          if ((!stepsOn && !sample) || openSeries || !ctx || ctx.state !== 'running' || !noise || !bus || (!sample && distance < 1)) return;
-    stepAudio.since += distance;
-    const t = ctx.currentTime;
-    if (!sample && (stepAudio.since < 54 || t - stepAudio.at < .20)) return;
-    stepAudio.since = 0;
-    stepAudio.at = t;
-    const source = ctx.createBufferSource();
-    const low = ctx.createBiquadFilter();
-    const env = ctx.createGain();
-    source.buffer = noise;
-    source.playbackRate.value = .92 + Math.random() * .18;
-    low.type = 'lowpass'; low.frequency.value = 380 + Math.random() * 120; low.Q.value = .45;
-    env.gain.setValueAtTime(.001, t);
-    env.gain.linearRampToValueAtTime(.8, t + .018);
-    env.gain.exponentialRampToValueAtTime(.14, t + .064);
-    env.gain.linearRampToValueAtTime(.26, t + .083);
-    env.gain.exponentialRampToValueAtTime(.001, t + .18);
-    source.connect(low).connect(env).connect(bus);
-    source.start(t); source.stop(t + .20);
-    source.onended = () => { source.disconnect(); low.disconnect(); env.disconnect(); };
-  };
   if (!openBook) return (
     <main id="magic-library-room" className="ml-room" tabIndex={-1}
       aria-label={'The Secret Library, ' + activeLibraryLevel}
@@ -682,7 +625,7 @@ function LibraryPage() {
         {walkTrial && <div id="library-walk-scroll" className="ml-walk" role="region" aria-label="Library staircase from Pre-A1 to C2" tabIndex={0}
           onWheel={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()}
-          onScroll={(e) => walkScrolled(e.currentTarget.scrollTop)}>
+          >
           <div className="ml-continuous-world ml-world-extended">
             <div className="ml-continuous-painting">
               <img src="/the-static-stairwell.svg" alt="" width={940} height={1410} draggable={false} />
@@ -733,9 +676,9 @@ function LibraryPage() {
           </div>
         </div>}
         {!openSeries && !levelMap && <div className="ml-walk-panel">
-          {!walkTrial ? <button className="ml-pill" type="button" onClick={() => {stepAudio.y=0;stepAudio.since=0;setWalkTrial(true);}}>Try the staircase</button> : <>
+          {!walkTrial ? <button className="ml-pill" type="button" onClick={() => {setWalkTrial(true);}}>Try the staircase</button> : <>
             <button className="ml-pill" type="button" onClick={() => navigate('/')}>Back to home</button>
-            <button className="ml-pill" type="button" aria-pressed={stepsOn} onClick={() => void toggleSteps()}>{stepsOn ? 'Turn footsteps off' : 'Turn footsteps on'}</button>
+            
             <span className="ml-walk-hint"><span className="ml-walk-hint--wheel">Scroll up to climb</span><span className="ml-walk-hint--touch">Drag down to climb</span></span>
           </>}
         </div>}
