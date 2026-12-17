@@ -429,7 +429,9 @@ function LibraryPage() {
     }
     try {
       if (!stepAudio.ctx) {
-        const ctx = new AudioContext();
+        const AudioCtor = window.AudioContext || (window as Window & {webkitAudioContext?: typeof AudioContext}).webkitAudioContext;
+        if (!AudioCtor) return;
+        const ctx = new AudioCtor();
         const bus = ctx.createGain();
         bus.gain.value = 0;
         bus.connect(ctx.destination);
@@ -442,19 +444,20 @@ function LibraryPage() {
       const audio = stepAudio.ctx;
       if (!audio) return;
       await audio.resume();
-      stepAudio.bus?.gain.setTargetAtTime(.43, audio.currentTime, .02);
+      stepAudio.bus?.gain.setTargetAtTime(.82, audio.currentTime, .009);
       stepAudio.since = 0;
       setStepsOn(true);
+      walkScrolled(stepAudio.y, true);
     } catch { setStepsOn(false); }
   };
-  const walkScrolled = (y: number) => {
+  const walkScrolled = (y: number, sample = false) => {
     const distance = Math.min(115, Math.abs(y - stepAudio.y));
     stepAudio.y = y;
     const { ctx, noise, bus } = stepAudio;
-    if (!stepsOn || openSeries || !ctx || ctx.state !== 'running' || !noise || !bus || distance < 1) return;
+          if ((!stepsOn && !sample) || openSeries || !ctx || ctx.state !== 'running' || !noise || !bus || (!sample && distance < 1)) return;
     stepAudio.since += distance;
     const t = ctx.currentTime;
-    if (stepAudio.since < 70 || t - stepAudio.at < .15) return;
+    if (!sample && (stepAudio.since < 54 || t - stepAudio.at < .20)) return;
     stepAudio.since = 0;
     stepAudio.at = t;
     const source = ctx.createBufferSource();
@@ -462,7 +465,7 @@ function LibraryPage() {
     const env = ctx.createGain();
     source.buffer = noise;
     source.playbackRate.value = .92 + Math.random() * .18;
-    low.type = 'lowpass'; low.frequency.value = 255 + Math.random() * 95; low.Q.value = .45;
+    low.type = 'lowpass'; low.frequency.value = 380 + Math.random() * 120; low.Q.value = .45;
     env.gain.setValueAtTime(.001, t);
     env.gain.linearRampToValueAtTime(.8, t + .018);
     env.gain.exponentialRampToValueAtTime(.14, t + .064);
@@ -695,6 +698,9 @@ function LibraryPage() {
             </div>
             <div className="ml-continuous-painting ml-extension-painting">
               <img src="/the-static-upper-stairwell.svg" alt="" width={660} height={1892} loading="lazy" draggable={false} />
+              <div aria-hidden="true" style={{position:'absolute',left:'61.5234%',top:'41.5531%',width:'38.4766%',pointerEvents:'none'}}>
+                <img src="/the-static-stair-join-repairs.svg" alt="" width={272} height={1705} loading="lazy" draggable={false} style={{display:'block',width:'100%',height:'auto'}} />
+              </div>
               {[
                 {level:'A2', ledge:95.15, left:18.8, width:53.3},
                 {level:'B1', ledge:78.65, left:19.2, width:53.4},
@@ -728,8 +734,8 @@ function LibraryPage() {
         </div>}
         {!openSeries && !levelMap && <div className="ml-walk-panel">
           {!walkTrial ? <button className="ml-pill" type="button" onClick={() => {stepAudio.y=0;stepAudio.since=0;setWalkTrial(true);}}>Try the staircase</button> : <>
-            <button className="ml-pill" type="button" onClick={() => setWalkTrial(false)}>Back to library</button>
-            <button className="ml-pill" type="button" aria-pressed={stepsOn} onClick={() => void toggleSteps()}>{stepsOn ? 'Footsteps on' : 'Footsteps off'}</button>
+            <button className="ml-pill" type="button" onClick={() => navigate('/')}>Back to home</button>
+            <button className="ml-pill" type="button" aria-pressed={stepsOn} onClick={() => void toggleSteps()}>{stepsOn ? 'Turn footsteps off' : 'Turn footsteps on'}</button>
             <span className="ml-walk-hint"><span className="ml-walk-hint--wheel">Scroll up to climb</span><span className="ml-walk-hint--touch">Drag down to climb</span></span>
           </>}
         </div>}
