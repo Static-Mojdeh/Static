@@ -413,6 +413,63 @@ function LibraryPage() {
       </div>
     </section>
   );
+  // Reversible two-floor trial; the usual library remains the default.
+  const [walkTrial, setWalkTrial] = useState(false);
+  const [stepsOn, setStepsOn] = useState(false);
+  const [stepAudio] = useState(() => ({ ctx: null as AudioContext | null, noise: null as AudioBuffer | null, bus: null as GainNode | null, at: 0, y: 0, since: 0 }));
+  useEffect(() => () => { if (stepAudio.ctx) void stepAudio.ctx.close().catch(() => {}); }, [stepAudio]);
+  useEffect(() => {
+    if (walkTrial && !openBook && !openSeries) document.getElementById('library-walk-scroll')?.focus({preventScroll:true});
+  }, [walkTrial, openBook, openSeries]);
+  const toggleSteps = async () => {
+    if (stepsOn) {
+      if (stepAudio.bus && stepAudio.ctx) stepAudio.bus.gain.setTargetAtTime(0, stepAudio.ctx.currentTime, .015);
+      setStepsOn(false);
+      return;
+    }
+    try {
+      if (!stepAudio.ctx) {
+        const ctx = new AudioContext();
+        const bus = ctx.createGain();
+        bus.gain.value = 0;
+        bus.connect(ctx.destination);
+        const noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .21), ctx.sampleRate);
+        const data = noise.getChannelData(0);
+        let prev = 0;
+        for (let i = 0; i < data.length; i++) { prev = .84 * prev + .16 * (Math.random() * 2 - 1); data[i] = prev; }
+        Object.assign(stepAudio, {ctx, bus, noise});
+      }
+      stepAudio.bus?.gain.setTargetAtTime(.43, stepAudio.ctx.currentTime, .02);
+      stepAudio.bus?.gain.setTargetAtTime(.43, audio.currentTime, .02);
+      stepAudio.since = 0;
+      setStepsOn(true);
+    } catch { setStepsOn(false); }
+  };
+  const walkScrolled = (y: number) => {
+    const distance = Math.min(115, Math.abs(y - stepAudio.y));
+    stepAudio.y = y;
+    const { ctx, noise, bus } = stepAudio;
+    if (!stepsOn || openSeries || !ctx || ctx.state !== 'running' || !noise || !bus || distance < 1) return;
+    stepAudio.since += distance;
+    const t = ctx.currentTime;
+    if (stepAudio.since < 70 || t - stepAudio.at < .15) return;
+    stepAudio.since = 0;
+    stepAudio.at = t;
+    const source = ctx.createBufferSource();
+    const low = ctx.createBiquadFilter();
+    const env = ctx.createGain();
+    source.buffer = noise;
+    source.playbackRate.value = .92 + Math.random() * .18;
+    low.type = 'lowpass'; low.frequency.value = 255 + Math.random() * 95; low.Q.value = .45;
+    env.gain.setValueAtTime(.001, t);
+    env.gain.linearRampToValueAtTime(.8, t + .018);
+    env.gain.exponentialRampToValueAtTime(.14, t + .064);
+    env.gain.linearRampToValueAtTime(.26, t + .083);
+    env.gain.exponentialRampToValueAtTime(.001, t + .18);
+    source.connect(low).connect(env).connect(bus);
+    source.start(t); source.stop(t + .20);
+    source.onended = () => { source.disconnect(); low.disconnect(); env.disconnect(); };
+  };
   if (!openBook) return (
     <main id="magic-library-room" className="ml-room" tabIndex={-1}
       aria-label={'The Secret Library, ' + activeLibraryLevel}
@@ -546,7 +603,58 @@ function LibraryPage() {
             /* Keep legacy shelf data intact, but show only the new library shelves. */
             #magic-library-room .ml-case[aria-label='More stories shelf']{display:none!important}
             
-      `}</style>
+      `
+            #magic-library-room .ml-walk {position:absolute;inset:0;z-index:2;display:flex;flex-direction:column-reverse;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#b98c4c #20170f;background:#20170f;outline:none;scroll-behavior:auto}
+            #magic-library-room:has(.ml-walk) > .ml-hall,#magic-library-room:has(.ml-walk) > .ml-controls{display:none}
+            #magic-library-room .ml-walk .ml-walk-floor{position:relative;inset:auto;flex:0 0 100%;height:100%;min-height:100%;display:block;padding:0;overflow:hidden;animation:none!important;transform:none!important}
+            #magic-library-room .ml-walk .ml-walk-floor:after{display:none}
+            .ml-walk-floor--upper:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,#0c3839b8,transparent 78%),radial-gradient(ellipse at 42% 63%,#56aa9b55,transparent 45%);mix-blend-mode:color}
+            .ml-walk-shelf{position:absolute;left:calc(50% - max(21cqw,36cqh));width:max(26cqw,45cqh);bottom:calc(50% - max(16.1cqw,28.1cqh));display:grid;gap:10px;align-content:end;color:#fff0cf}
+            .ml-walk-shelf .ml-level{justify-self:center;margin:0 auto 10px}
+            .ml-walk-shelf .ml-case{min-height:0;padding:0;border:0;background:none;box-shadow:none;align-self:end}
+            .ml-walk-shelf .ml-plaque{margin:0 auto 7px;text-align:center;width:max-content}
+            .ml-walk-shelf .ml-ledges{display:flex;min-height:0;justify-content:center;align-items:end;gap:8px;padding:0;overflow-x:auto}
+            .ml-walk-shelf .ml-spine{height:clamp(100px,24cqh,177px);flex:0 0 clamp(53px,5.7cqw,88px);margin:0}
+            .ml-walk-shelf .ml-spine-art{height:50%}
+            .ml-walk-shelf .ml-spine-lettering{font-size:clamp(9px,1cqw,14px)}
+            .ml-walk-floor--upper .ml-walk-shelf{grid-template-columns:1fr 1fr;column-gap:12px;padding:12px 6px 0;border:1px solid #b38e4d66;border-bottom:0;border-radius:48% 48% 2px 2px / 28% 28% 2px 2px;background:linear-gradient(160deg,#123637db,#192320ee);box-shadow:inset 0 12px 32px #15191188}
+            .ml-walk-floor--upper .ml-level{grid-column:1/-1;background:linear-gradient(145deg,#c5e8cf,#7eb7a5);color:#18382f}
+            .ml-walk-floor--upper .ml-case:first-of-type .ml-ledges{min-height:clamp(100px,24cqh,177px);align-items:center}
+            .ml-walk-flight{position:relative;flex:0 0 clamp(155px,30cqh,254px);overflow:hidden;background:linear-gradient(90deg,#27170ef0 0%,#30231760 57%,#141d25bd 100%),repeating-linear-gradient(0deg,#3c3127 0 27px,#251c16 28px 30px);box-shadow:inset 0 15px 32px #160e0dcc,inset 0 -15px 32px #160e0dcc;border-top:2px solid #4b3827;border-bottom:2px solid #543d27}
+            .ml-walk-flight svg{display:block;position:absolute;inset:0;width:100%;height:100%}
+            .ml-walk-panel{position:absolute;z-index:3;bottom:max(15px,env(safe-area-inset-bottom));left:clamp(8px,2vw,27px);display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:86%}
+            .ml-walk-panel .ml-pill{font-size:12px;padding:6px 9px;min-height:34px;white-space:nowrap}
+            .ml-walk-hint{color:#fff0ca;background:#261a13e8;font-size:12px;padding:7px 9px;border:1px solid #a77e49;border-radius:5px}
+            .ml-walk-hint--touch{display:none}
+            @media(pointer:coarse){.ml-walk-hint--touch{display:inline}.ml-walk-hint--wheel{display:none}}
+            @media(max-width:720px){#magic-library-room .ml-walk .ml-walk-floor{background-position:38% center}.ml-walk-shelf{width:83%;left:8.5%;bottom:19.4%}.ml-walk-shelf .ml-spine{height:clamp(94px,17cqh,138px);flex-basis:clamp(48px,15cqw,66px)}.ml-walk-floor--upper .ml-case:first-of-type .ml-ledges{min-height:clamp(94px,17cqh,138px)}.ml-walk-flight svg{width:154%;left:-44%}.ml-walk-panel{bottom:max(33px,env(safe-area-inset-bottom))}}
+        `}</style>
+        {walkTrial && <div id="library-walk-scroll" className="ml-walk" role="region" aria-label="Staircase between Pre-A1 and A1" tabIndex={0}
+          onWheel={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()}
+          onScroll={(e) => walkScrolled(e.currentTarget.scrollTop)}>
+          <div className="ml-hall ml-walk-floor" aria-label="Pre-A1 landing">
+            <div className="ml-walk-shelf"><h1 className="ml-level">Pre-A1</h1>{libraryShelf('', series.filter((s) => s.cefr_level === 'Pre-A1' && s.title !== 'Little Leaves'))}</div>
+          </div>
+          <div className="ml-walk-flight" aria-hidden="true">
+            <svg viewBox="0 0 1200 260" preserveAspectRatio="none">
+              <defs><linearGradient id="walk-stone" x2=".25" y2="1"><stop stopColor="#73634e"/><stop offset="1" stopColor="#392c24"/></linearGradient><linearGradient id="walk-carpet"><stop stopColor="#15252f"/><stop offset=".48" stopColor="#2d5461"/><stop offset="1" stopColor="#162d39"/></linearGradient></defs>
+              {Array.from({length:11}, (_, i) => { const y = i * 26 - 3; const x = 898 - 125 * Math.sin(i * Math.PI / 12); const half = 110 + i * 2; return <g key={i}><path d={`M${x-half} ${y}h${half*2}l14 29h${-half*2-28}z`} fill="url(#walk-stone)" stroke="#3b2e25" strokeWidth="2"/><path d={`M${x-half*.57} ${y}h${half*1.14}l9 28h${-half*1.14-18}z`} fill="url(#walk-carpet)" stroke="#927448" strokeWidth="1.5"/><path d={`M${x-half-10} ${y+25}h${half*2+20}`} stroke="#18171c" opacity=".55" strokeWidth="3"/></g>; })}
+              <path d="M781 -8 Q564 112 639 268 M1012 -8 Q926 117 963 268" fill="none" stroke="#2b180f" strokeWidth="13"/>
+              <path d="M781 -8 Q564 112 639 268 M1012 -8 Q926 117 963 268" fill="none" stroke="#9d7245" strokeWidth="4"/>
+            </svg>
+          </div>
+          <div className="ml-hall ml-walk-floor ml-walk-floor--upper" aria-label="A1 landing">
+            <div className="ml-walk-shelf"><h1 className="ml-level">A1</h1>{libraryShelf('Easy', series.filter((s) => s.cefr_level === 'A1' && stageOfRoomSeries(s) === 'easy'))}{libraryShelf('Core', series.filter((s) => s.cefr_level === 'A1' && stageOfRoomSeries(s) === 'core'))}</div>
+          </div>
+        </div>}
+        {!openSeries && !levelMap && <div className="ml-walk-panel">
+          {!walkTrial ? <button className="ml-pill" type="button" onClick={() => {stepAudio.y=0;stepAudio.since=0;setWalkTrial(true);}}>Try the staircase</button> : <>
+            <button className="ml-pill" type="button" onClick={() => setWalkTrial(false)}>Back to library</button>
+            <button className="ml-pill" type="button" aria-pressed={stepsOn} onClick={() => void toggleSteps()}>{stepsOn ? 'Footsteps on' : 'Footsteps off'}</button>
+            <span className="ml-walk-hint"><span className="ml-walk-hint--wheel">Scroll up to climb</span><span className="ml-walk-hint--touch">Drag down to climb</span></span>
+          </>}
+        </div>}
       <div className="ml-hall" key={activeLibraryLevel} >
         <svg className="ml-windows" aria-hidden="true" viewBox="0 0 1100 650" preserveAspectRatio="xMidYMid slice">
           <defs><radialGradient id="ml-blue"><stop stopColor="#b9c9ed"/><stop offset="1" stopColor="#2a3d78"/></radialGradient><linearGradient id="ml-oak"><stop stopColor="#8a542e"/><stop offset="1" stopColor="#3d201b"/></linearGradient><pattern id="ml-stone" width="65" height="28" patternUnits="userSpaceOnUse"><path d="M0 14H65M0 0H65M33 0V14M11 14V28" stroke="#e1af79" strokeOpacity=".10" fill="none"/></pattern></defs>
