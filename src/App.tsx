@@ -414,7 +414,13 @@ function LibraryPage() {
     </section>
   );
   // Reversible two-floor trial; the usual library remains the default.
-  const [walkTrial, setWalkTrial] = useState(false);
+  const [walkTrial, setWalkTrial] = useState(true);
+  const [walkPosition] = useState(() => ({top: 0}));
+  useEffect(() => {
+    if (!walkTrial || openBook) return;
+    const scroller = document.getElementById('library-walk-scroll');
+    if (scroller) scroller.scrollTop = walkPosition.top;
+  }, [walkTrial, openBook, walkPosition]);
   useEffect(() => {
     if (walkTrial && !openBook && !openSeries) document.getElementById('library-walk-scroll')?.focus({preventScroll:true});
   }, [walkTrial, openBook, openSeries]);
@@ -625,7 +631,7 @@ function LibraryPage() {
         {walkTrial && <div id="library-walk-scroll" className="ml-walk" role="region" aria-label="Library staircase from Pre-A1 to C2" tabIndex={0}
           onWheel={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}
           onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()}
-          >
+          onScroll={(event) => { walkPosition.top = event.currentTarget.scrollTop; }}>
           <div className="ml-continuous-world ml-world-extended">
             <div className="ml-continuous-painting">
               <img src="/the-static-stairwell.svg" alt="" width={940} height={1410} draggable={false} />
