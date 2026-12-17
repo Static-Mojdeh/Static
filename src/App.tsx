@@ -544,7 +544,7 @@ function LibraryPage() {
 
         #magic-library-room:not([aria-label$="Pre-A1"]) .ml-case:not([aria-label="More stories shelf"]) .ml-spine-lettering{font-size:clamp(10px,.91vw,13px);letter-spacing:-.018em}
             /* Keep legacy shelf data intact, but show only the new library shelves. */
-            #magic-library-room .ml-case[aria-label='More stories shelf']{display:none}
+            #magic-library-room .ml-case[aria-label='More stories shelf']{display:none!important}
             @media(prefers-reduced-motion:no-preference){
               #magic-library-room .ml-hall[data-camera='up']{--ml-glide-x:-2.5%;--ml-glide-y:5%;--ml-shelf-drift:3.5%}
               #magic-library-room .ml-hall[data-camera='down']{--ml-glide-x:2%;--ml-glide-y:-4.5%;--ml-shelf-drift:-3.5%}
