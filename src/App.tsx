@@ -250,7 +250,7 @@ function HomePage() {
 
   return (
     <>
-      <section className="relative z-10 mx-auto max-w-7xl px-5 pb-20 pt-14 lg:px-8 lg:pb-28 lg:pt-20">
+      <section className="static-home-hero relative z-10 px-5 py-12 sm:py-16 lg:px-8 lg:py-20">
         <div className="relative z-10">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-accent-deep)]">
             <Sparkles size={15} /> {content.home_badge}
@@ -259,7 +259,7 @@ function HomePage() {
             {content.home_heading}
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--color-muted)]">
-            {content.home_paragraph}
+            {content.home_paragraph.replace('Read 100% free for 2 months — no cards, no registration. ', '')}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <button
@@ -381,7 +381,7 @@ function LibraryPage() {
   const [openBook, setOpenBook] = useState<Book | null>(null);
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
+    <section className="static-library-page mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-12">
       <div>
           <div className="inline-flex items-center gap-2 rounded-full bg-[var(--color-section)] px-4 py-2 text-sm font-bold text-[var(--color-primary)]">
             <Library size={16} /> The Secret Library
