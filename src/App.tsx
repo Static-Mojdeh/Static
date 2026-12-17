@@ -388,11 +388,11 @@ function LibraryPage() {
   const roomSeries = series.filter((story) => story.cefr_level === activeLibraryLevel);
   const currentLibrarySeries = series.find((story) => story.id === openSeries);
   const stageOfRoomSeries = (story: (typeof series)[number]) => (story as { reading_stage?: string | null }).reading_stage;
-    const [cameraDirection, setCameraDirection] = useState<'still' | 'up' | 'down'>('still');
+    
   const goToLanding = (next: number) => {
     const target = Math.max(0, Math.min(libraryLandings.length - 1, next));
     if (target === landing) return;
-    setCameraDirection(target > landing ? 'up' : 'down');
+    
     setLanding(target);
   };
   const moveLanding = (by: number) => goToLanding(landing + by);
@@ -545,21 +545,9 @@ function LibraryPage() {
         #magic-library-room:not([aria-label$="Pre-A1"]) .ml-case:not([aria-label="More stories shelf"]) .ml-spine-lettering{font-size:clamp(10px,.91vw,13px);letter-spacing:-.018em}
             /* Keep legacy shelf data intact, but show only the new library shelves. */
             #magic-library-room .ml-case[aria-label='More stories shelf']{display:none!important}
-            @media(prefers-reduced-motion:no-preference){
-              #magic-library-room .ml-hall[data-camera='up']{--ml-glide-x:-2.5%;--ml-glide-y:5%;--ml-shelf-drift:3.5%}
-              #magic-library-room .ml-hall[data-camera='down']{--ml-glide-x:2%;--ml-glide-y:-4.5%;--ml-shelf-drift:-3.5%}
-              #magic-library-room .ml-hall:is([data-camera='up'],[data-camera='down']){transform-origin:72% 48%;animation:ml-camera-glide 660ms cubic-bezier(.16,.72,.22,1) both}
-              #magic-library-room .ml-hall:is([data-camera='up'],[data-camera='down']) .ml-landing{animation:ml-shelf-parallax 660ms cubic-bezier(.16,.72,.22,1) both}
-            }
-            @media(prefers-reduced-motion:reduce){#magic-library-room .ml-hall,#magic-library-room .ml-landing{animation:none!important}}
-            @keyframes ml-camera-glide{
-              from{transform:translate3d(var(--ml-glide-x),var(--ml-glide-y),0) scale(1.16)}
-              to{transform:none}
-            }
-            @keyframes ml-shelf-parallax{from{transform:translate3d(0,var(--ml-shelf-drift),0)}to{transform:none}}
-
+            
       `}</style>
-      <div className="ml-hall" key={activeLibraryLevel} data-camera={cameraDirection}>
+      <div className="ml-hall" key={activeLibraryLevel} >
         <svg className="ml-windows" aria-hidden="true" viewBox="0 0 1100 650" preserveAspectRatio="xMidYMid slice">
           <defs><radialGradient id="ml-blue"><stop stopColor="#b9c9ed"/><stop offset="1" stopColor="#2a3d78"/></radialGradient><linearGradient id="ml-oak"><stop stopColor="#8a542e"/><stop offset="1" stopColor="#3d201b"/></linearGradient><pattern id="ml-stone" width="65" height="28" patternUnits="userSpaceOnUse"><path d="M0 14H65M0 0H65M33 0V14M11 14V28" stroke="#e1af79" strokeOpacity=".10" fill="none"/></pattern></defs>
           <rect width="1100" height="650" fill="url(#ml-stone)"/>
