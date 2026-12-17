@@ -142,6 +142,7 @@ function LibraryManager() {
         <div className="flex gap-2">
           <button onClick={() => setCreatingSeries(true)} className={btnPrimary}><Plus size={16} /> New Series</button>
           {selectedSeriesId && <button onClick={() => setCreatingBook(true)} className={btnPrimary}><Plus size={16} /> New Book</button>}
+            {selectedSeries && !booksLoading && <BatchBooks key={selectedSeries.id} series={selectedSeries} books={books} refresh={refreshBooks} />}
         </div>
       </div>
 
@@ -845,4 +846,96 @@ export default function AdminPanel({ onExit }: { onExit: () => void }) {
       </div>
     </div>
   );
+}
+
+
+type BatchBook = { file: File; title: string; number: number; pages: number; url?: string };
+
+function BatchBooks({ series, books, refresh }: { series: Series; books: Book[]; refresh: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [rows, setRows] = useState<BatchBook[]>([]);
+  const [commonPages, setCommonPages] = useState(0);
+  const [working, setWorking] = useState(false);
+  const [message, setMessage] = useState('');
+  const [progress, setProgress] = useState('');
+  const validInt = (n: number) => Number.isSafeInteger(n) && n > 0 && n <= 10000;
+  const edit = (index: number, patch: Partial<BatchBook>) => setRows((prev) => prev.map((r, i) => i === index ? { ...r, ...patch } : r));
+
+  const prepare = async (files: File[]) => {
+    setMessage(''); setProgress(''); setRows([]); setWorking(true);
+    try {
+      if (files.length > 30) throw new Error('Choose up to 30 PDFs per batch.');
+      const ordered = files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      const numbers = new Set(books.map((b) => b.book_number));
+      const numbered = (file: File) => file.name.match(/(?:^|[ _-])book[ _-]*(\d+)(?=[ _.-]|$)/i);
+      const reserved = new Set(ordered.map((file) => Number(numbered(file)?.[1] || 0)));
+      let next = 1;
+      const prepared: BatchBook[] = [];
+      for (const file of ordered) {
+        if (!/\.pdf$/i.test(file.name) || !(await file.slice(0, 5).text()).startsWith('%PDF-')) throw new Error(file.name + ' is not a PDF.');
+        const match = numbered(file);
+        while (numbers.has(next) || reserved.has(next)) next++;
+        const number = match ? Number(match[1]) : next++;
+        numbers.add(number);
+        const name = file.name.replace(/\.pdf$/i, '');
+        const trimmed = match ? name.slice((match.index ?? 0) + match[0].length) : name;
+        const title = trimmed.replace(/^[ _-]+/, '').replace(/(?:[_ -](?:final|corrected|standardized|neat[_ -]cut|\d+x\d+|\d+(?:\.\d+)?mb))+$/i, '').replace(/_/g, ' ').trim();
+        prepared.push({ file, title: title || name, number, pages: commonPages });
+      }
+      setRows(prepared);
+    } catch (error) { setMessage(error instanceof Error ? error.message : 'Could not read the PDFs.'); }
+    finally { setWorking(false); }
+  };
+
+  const save = async () => {
+    if (working || !rows.length) return;
+    setMessage(''); setProgress(''); setWorking(true);
+    try {
+      if (rows.some((r) => !r.title.trim() || !validInt(r.number) || !validInt(r.pages))) throw new Error('Enter a title, book number, and page count for every PDF.');
+      const numbers = rows.map((r) => r.number);
+      if (new Set(numbers).size !== numbers.length) throw new Error('Each PDF in the batch needs a different book number.');
+      const { data: existing, error: checkError } = await supabase.from('books').select('book_number').eq('series_id', series.id).in('book_number', numbers);
+      if (checkError) throw new Error(checkError.message);
+      if (existing?.length) throw new Error('Already in this series: book ' + existing.map((b) => b.book_number).join(', ') + '. No books were replaced.');
+      const payload = [];
+      for (const [i, row] of rows.entries()) {
+        setProgress('Preparing PDF ' + (i + 1) + ' of ' + rows.length + '…');
+        const url = row.url || await uploadFile(row.file, 'book-pdfs/' + crypto.randomUUID() + '.pdf');
+        if (!url) throw new Error('Could not upload ' + row.file.name + '. You can retry this batch.');
+        if (!row.url) edit(i, { url });
+        payload.push({ series_id: series.id, title: row.title.trim(), subtitle: null, description: null, age_range: null, book_number: row.number, cefr_level: series.cefr_level, cover_url: null, pdf_url: url, audio_url: null, page_count: row.pages, display_order: row.number, is_published: false, treasure_page: null, treasure_active: false });
+      }
+      setProgress('Saving book drafts…');
+      const { error } = await supabase.from('books').insert(payload);
+      if (error) throw new Error(error.message);
+      setMessage('Saved ' + payload.length + ' hidden books in ' + series.title + '.');
+      setRows([]);
+      refresh();
+    } catch (error) { setMessage(error instanceof Error ? error.message : 'Could not save the batch.'); }
+    finally { setWorking(false); setProgress(''); }
+  };
+
+  return <>
+    <button type="button" className={btnGhost} onClick={() => setOpen(true)}><FileText size={16} /> Batch upload PDFs</button>
+    {open && <Modal wide title={'Batch upload PDFs: ' + series.title} onClose={() => { if (!working) setOpen(false); }}>
+      <div className="space-y-4">
+        <p className="text-sm text-slate-600">Choose multiple PDFs for this series. Check the titles, book numbers, and page counts before saving. These books won’t be visible to readers and won’t have treasure clues.</p>
+        <div className="flex flex-wrap gap-3 items-end">
+          <label className={btnGhost}>Select PDFs <input className="sr-only" type="file" aria-label="Select PDFs" accept="application/pdf,.pdf" multiple disabled={working} onChange={(e) => { const files = Array.from(e.currentTarget.files || []); e.currentTarget.value = ''; if (files.length) void prepare(files); }} /></label>
+          <label className="text-sm">Pages per book<input className={inputClass} aria-label="Pages per book" type="number" min={1} value={commonPages || ''} disabled={working} onChange={(e) => setCommonPages(Number(e.target.value))} /></label>
+          <button type="button" className={btnGhost} disabled={working || !validInt(commonPages) || !rows.length} onClick={() => setRows((prev) => prev.map((r) => ({ ...r, pages: commonPages })))}>Apply to all</button>
+        </div>
+        {rows.map((r, i) => <fieldset key={i} disabled={working} className="grid grid-cols-2 gap-2 rounded-lg border p-3 sm:grid-cols-[2fr_1fr_1fr_auto]">
+          <legend className="max-w-full truncate px-1 text-xs text-slate-500">{r.file.name}</legend>
+          <label className="text-xs text-slate-600">Title<input className={inputClass} value={r.title} onChange={(e) => edit(i, { title: e.target.value })} /></label>
+          <label className="text-xs text-slate-600">Book #<input className={inputClass} type="number" min={1} value={r.number || ''} onChange={(e) => edit(i, { number: Number(e.target.value) })} /></label>
+          <label className="text-xs text-slate-600">Pages<input className={inputClass} type="number" min={1} value={r.pages || ''} onChange={(e) => edit(i, { pages: Number(e.target.value) })} /></label>
+          <button type="button" className={btnGhost} onClick={() => setRows((prev) => prev.filter((_, j) => i !== j))}>Remove</button>
+        </fieldset>)}
+        {message && <p role="status" className="text-sm font-semibold text-slate-700">{message}</p>}
+        {progress && <p role="status" className="text-sm text-slate-600">{progress}</p>}
+        <button type="button" className={btnPrimary} disabled={working || !rows.length} onClick={() => void save()}>Save {rows.length || ''} as hidden drafts</button>
+      </div>
+    </Modal>}
+  </>;
 }
