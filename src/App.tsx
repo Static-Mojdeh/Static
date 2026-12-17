@@ -617,6 +617,11 @@ function LibraryPage() {
             #magic-library-room .ml-extension-shelf .ml-ledges{height:clamp(35px,calc(var(--art-width)*.065),83px)}
             #magic-library-room .ml-extension-shelf .ml-spine{flex-basis:clamp(29px,calc(var(--art-width)*.058),70px)}
             #magic-library-room .ml-extension-shelf .ml-spine-lettering{font-size:clamp(7px,calc(var(--art-width)*.0095),12px)}
+            #magic-library-room .ml-extension-shelf .ml-ledges{height:clamp(48px,calc(var(--art-width)*.07),94px)!important}
+            #magic-library-room .ml-extension-shelf .ml-ledges .ml-spine{height:100%!important;flex-basis:clamp(38px,calc(var(--art-width)*.061),78px)!important}
+            #magic-library-room .ml-extension-shelf .ml-spine .ml-spine-art{height:47%!important}
+            #magic-library-room .ml-extension-shelf .ml-spine .ml-spine-lettering{display:-webkit-box!important;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:normal;word-break:normal;white-space:normal;line-height:1.06;font-size:clamp(7px,calc(var(--art-width)*.0088),11px)!important;padding:1px 2px}
+            #magic-library-room .ml-extension-shelf[data-level='C2'] .ml-empty{color:#47351d;text-shadow:none}
             #magic-library-room .ml-extension-shelf[data-level='A2'] .ml-level{background:linear-gradient(#d0e8fb,#83acd2);color:#162c53}
             #magic-library-room .ml-extension-shelf[data-level='B1'] .ml-level{background:linear-gradient(#f9d4ae,#d88c61);color:#472216}
             #magic-library-room .ml-extension-shelf[data-level='B2'] .ml-level{background:linear-gradient(#ffeeaa,#d9a355);color:#4b3015}
