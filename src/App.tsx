@@ -469,7 +469,7 @@ function LibraryPage() {
                     <span className="rounded-full bg-[var(--color-gold)] px-3 py-1 text-xs font-bold text-[var(--color-accent-deep)]">{s.cefr_level}{stageOf(s) ? (stageOf(s) === 'easy' ? ' · Easy' : ' · Core') : ''}</span>
                     {s.age_range && <span className="text-xs font-semibold text-[var(--color-muted)]">{s.age_range}</span>}
                   </div>
-                  <h3 className="mt-5 font-serif text-2xl font-bold text-[var(--color-primary-deep)]">{s.title}</h3>
+                  {s.cover_url && <img src={s.cover_url} alt="" className="mt-4 aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />} <h3 className="mt-5 font-serif text-2xl font-bold text-[var(--color-primary-deep)]">{s.title}</h3>
                   <p className="mt-2 leading-7 text-[var(--color-muted)]">{s.description}</p>
                   <span className="mt-6 inline-flex items-center gap-2 font-bold text-[var(--color-accent-deep)]">Open shelf <ArrowRight size={16} /></span>
                 </button>
