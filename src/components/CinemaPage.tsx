@@ -8,6 +8,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { useAuth } from '@/lib/auth';
 import { useSiteContent, useCinemaVideos } from '@/lib/hooks';
 import type { CinemaVideo } from '@/lib/supabase';
 import { createPlayer, sourceForVideo } from '@/lib/player';
@@ -88,6 +89,8 @@ function seriesKey(video: CinemaVideo): string {
 
 export default function CinemaPage() {
   const { content } = useSiteContent();
+  const { profile } = useAuth();
+  const isAdmin = profile?.role === 'admin';
   const { videos, loading } = useCinemaVideos(1, 200);
   const [levelTab, setLevelTab] = useState<string>('All');
   const [query, setQuery] = useState('');
@@ -156,8 +159,8 @@ export default function CinemaPage() {
           </div>
         </section>
 
-        {/* ===== Preview-only sample row (empty state, no fake records) ===== */}
-        {!hasAnyPublished && (
+        {/* ===== Admin-only layout preview with labelled shelves; visitors see the coming-soon hero only ===== */}
+        {!hasAnyPublished && isAdmin && (
           <section className="mx-auto max-w-7xl px-5 pt-4 lg:px-8" aria-label="Preview of the cinema layout">
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-xl font-bold text-white/90">Coming to this shelf</h2>

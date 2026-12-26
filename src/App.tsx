@@ -101,17 +101,25 @@ function Shell() {
 
   const isActive = (path: string) => path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
 
+  // Cinema-only dark header theme: light text on the navy canvas, other pages keep their light theme.
+  const onCinema = location.pathname.startsWith('/cinema');
+  const headBg = onCinema ? 'bg-[#0b1120]/95 border-[#24304d]' : 'bg-[var(--color-page)]/95 border-[var(--color-border)]/70';
+  const logoTitle = onCinema ? 'text-white' : 'text-[var(--color-primary-deep)]';
+  const logoSub = onCinema ? 'text-[#f6d788]' : 'text-[var(--color-accent-deep)]';
+  const navIdle = onCinema ? 'text-[#cbd5e1] hover:bg-[#1c2a47] hover:text-white focus-visible:ring-[#f6d788]' : 'text-[var(--color-muted)] hover:bg-[var(--color-border)] hover:text-[var(--color-primary-deep)] focus-visible:ring-[var(--color-accent-deep)]';
+  const navActive = onCinema ? 'bg-[#f6d788] text-[#0b1120]' : 'bg-[var(--color-primary)] text-white';
+
   return (
     <div className="min-h-screen overflow-hidden bg-[var(--color-page)] text-[var(--color-ink)]" style={appearance.wallpaperUrl ? { backgroundImage: `url(${appearance.wallpaperUrl})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed' } : undefined}>
-      <header className="sticky top-0 z-20 border-b border-[var(--color-border)]/70 bg-[var(--color-page)]/95 backdrop-blur-md">
+      <header className={`sticky top-0 z-20 border-b backdrop-blur-md ${headBg}`}>
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
           <button className="flex items-center gap-3 text-left" onClick={() => navigate('/')} aria-label="Go to home">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-primary)] text-[var(--color-gold)] shadow-sm">
               <TreePine size={23} strokeWidth={1.8} />
             </span>
             <span>
-              <span className="block font-serif text-lg font-bold leading-none text-[var(--color-primary-deep)]">The Static</span>
-              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--color-accent-deep)]">Online School</span>
+              <span className={`block font-serif text-lg font-bold leading-none ${logoTitle}`}>The Static</span>
+              <span className={`mt-1 block text-[10px] font-semibold uppercase tracking-[0.22em] ${logoSub}`}>Online School</span>
             </span>
           </button>
 
@@ -120,32 +128,32 @@ function Shell() {
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                  isActive(item.path) ? 'bg-[var(--color-primary)] text-white' : 'text-[var(--color-muted)] hover:bg-[var(--color-border)] hover:text-[var(--color-primary-deep)]'
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 ${
+                  isActive(item.path) ? navActive : navIdle
                 }`}
               >
                 {item.label}
               </button>
             ))}
             <div className="group relative">
-              <button className="ml-2 flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold text-[var(--color-muted)] transition hover:bg-[var(--color-border)] hover:text-[var(--color-primary-deep)]">
+              <button className={`ml-2 flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition ${onCinema ? 'text-[#cbd5e1] hover:bg-[#1c2a47] hover:text-white' : 'text-[var(--color-muted)] hover:bg-[var(--color-border)] hover:text-[var(--color-primary-deep)]'}`}>
                 More <ChevronDown size={15} />
               </button>
-              <div className="invisible absolute right-0 top-full w-56 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-2 opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
+              <div className={`invisible absolute right-0 top-full w-56 rounded-2xl border p-2 opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100 ${onCinema ? 'border-[#24304d] bg-[#111a2e]' : 'border-[var(--color-border)] bg-[var(--color-surface)]'}`}>
                 {futureSections.map((s) => (
                   <button
                     key={s.slug}
                     onClick={() => navigate(`/future/${s.slug}`)}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--color-muted)] transition hover:bg-[var(--color-border)] hover:text-[var(--color-primary-deep)]"
+                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition ${onCinema ? 'text-[#cbd5e1] hover:bg-[#1c2a47] hover:text-white' : 'text-[var(--color-muted)] hover:bg-[var(--color-border)] hover:text-[var(--color-primary-deep)]'}`}
                   >
                     <span className="text-lg">{s.icon}</span> {s.label}
                   </button>
                 ))}
-                <div className="my-1 h-px bg-[var(--color-border)]" />
-                <button onClick={() => navigate('/terms')} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--color-muted)] transition hover:bg-[var(--color-border)] hover:text-[var(--color-primary-deep)]">
+                <div className={`my-1 h-px ${onCinema ? 'bg-[#24304d]' : 'bg-[var(--color-border)]'}`} />
+                <button onClick={() => navigate('/terms')} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition ${onCinema ? 'text-[#cbd5e1] hover:bg-[#1c2a47] hover:text-white' : 'text-[var(--color-muted)] hover:bg-[var(--color-border)] hover:text-[var(--color-primary-deep)]'}`}>
                   <ScrollText size={16} /> Terms of Use
                 </button>
-                <button onClick={() => navigate('/privacy')} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--color-muted)] transition hover:bg-[var(--color-border)] hover:text-[var(--color-primary-deep)]">
+                <button onClick={() => navigate('/privacy')} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition ${onCinema ? 'text-[#cbd5e1] hover:bg-[#1c2a47] hover:text-white' : 'text-[var(--color-muted)] hover:bg-[var(--color-border)] hover:text-[var(--color-primary-deep)]'}`}>
                   <Shield size={16} /> Privacy Policy
                 </button>
               </div>
@@ -155,18 +163,18 @@ function Shell() {
           <div className="flex items-center gap-2">
             {user ? (
               <div className="hidden items-center gap-3 sm:flex">
-                <span className="text-sm font-semibold text-[var(--color-muted)]">
+                <span className={`text-sm font-semibold ${onCinema ? 'text-[#cbd5e1]' : 'text-[var(--color-muted)]'}`}>
                   Hi, {profile?.display_name || 'Reader'}
                 </span>
                 {profile?.role === 'admin' && (
                   <button onClick={() => navigate('/admin')} className="rounded-full bg-[var(--color-primary)] px-3 py-1 text-xs font-bold text-white transition hover:bg-[var(--color-primary-deep)]">Admin Panel</button>
                 )}
-                <button onClick={() => signOut()} className="rounded-full border border-[var(--color-accent-deep)] px-4 py-2 text-sm font-bold text-[var(--color-accent-deep)] transition hover:bg-[var(--color-accent-deep)] hover:text-white">
+                <button onClick={() => signOut()} className={`rounded-full border px-4 py-2 text-sm font-bold transition ${onCinema ? 'border-[#3b4a6e] text-[#e6ebf5] hover:bg-[#1c2a47]' : 'border-[var(--color-accent-deep)] text-[var(--color-accent-deep)] hover:bg-[var(--color-accent-deep)] hover:text-white'}`}>
                   Sign out
                 </button>
               </div>
             ) : (
-              <button onClick={() => navigate('/auth')} className="hidden rounded-full border border-[var(--color-accent-deep)] px-4 py-2 text-sm font-bold text-[var(--color-accent-deep)] transition hover:bg-[var(--color-accent-deep)] hover:text-white sm:block">
+              <button onClick={() => navigate('/auth')} className={`hidden rounded-full border px-4 py-2 text-sm font-bold transition sm:block ${onCinema ? 'border-[#f6d788] text-[#f6d788] hover:bg-[#f6d788] hover:text-[#0b1120]' : 'border-[var(--color-accent-deep)] text-[var(--color-accent-deep)] hover:bg-[var(--color-accent-deep)] hover:text-white'}`}>
                 Register / Login
               </button>
             )}
@@ -181,25 +189,25 @@ function Shell() {
         </div>
 
         {menuOpen && (
-          <div className="border-t border-[var(--color-border)] px-5 py-3 lg:hidden">
+          <div className={`border-t px-5 py-3 lg:hidden ${onCinema ? 'border-[#24304d] bg-[#0b1120]' : 'border-[var(--color-border)]'}`}>
             {navItems.map((item) => (
-              <button key={item.path} onClick={() => navigate(item.path)} className="block w-full rounded-lg px-3 py-3 text-left font-semibold text-[var(--color-muted)] hover:bg-[var(--color-border)]">
+              <button key={item.path} onClick={() => navigate(item.path)} className={`block w-full rounded-lg px-3 py-3 text-left font-semibold ${onCinema ? (isActive(item.path) ? 'bg-[#f6d788] text-[#0b1120]' : 'text-[#e6ebf5] hover:bg-[#1c2a47]') : 'text-[var(--color-muted)] hover:bg-[var(--color-border)]'}`}>
                 {item.label}
               </button>
             ))}
-            <div className="my-2 h-px bg-[var(--color-border)]" />
+            <div className={`my-2 h-px ${onCinema ? 'bg-[#24304d]' : 'bg-[var(--color-border)]'}`} />
             {futureSections.map((s) => (
-              <button key={s.slug} onClick={() => navigate(`/future/${s.slug}`)} className="block w-full rounded-lg px-3 py-3 text-left font-semibold text-[var(--color-muted)] hover:bg-[var(--color-border)]">
+              <button key={s.slug} onClick={() => navigate(`/future/${s.slug}`)} className={`block w-full rounded-lg px-3 py-3 text-left font-semibold ${onCinema ? 'text-[#cbd5e1] hover:bg-[#1c2a47]' : 'text-[var(--color-muted)] hover:bg-[var(--color-border)]'}`}>
                 {s.icon} {s.label}
               </button>
             ))}
-            <div className="my-2 h-px bg-[var(--color-border)]" />
-            <button onClick={() => navigate('/terms')} className="block w-full rounded-lg px-3 py-3 text-left font-semibold text-[var(--color-muted)] hover:bg-[var(--color-border)]">Terms of Use</button>
-            <button onClick={() => navigate('/privacy')} className="block w-full rounded-lg px-3 py-3 text-left font-semibold text-[var(--color-muted)] hover:bg-[var(--color-border)]">Privacy Policy</button>
+            <div className={`my-2 h-px ${onCinema ? 'bg-[#24304d]' : 'bg-[var(--color-border)]'}`} />
+            <button onClick={() => navigate('/terms')} className={`block w-full rounded-lg px-3 py-3 text-left font-semibold ${onCinema ? 'text-[#cbd5e1] hover:bg-[#1c2a47]' : 'text-[var(--color-muted)] hover:bg-[var(--color-border)]'}`}>Terms of Use</button>
+            <button onClick={() => navigate('/privacy')} className={`block w-full rounded-lg px-3 py-3 text-left font-semibold ${onCinema ? 'text-[#cbd5e1] hover:bg-[#1c2a47]' : 'text-[var(--color-muted)] hover:bg-[var(--color-border)]'}`}>Privacy Policy</button>
             {user ? (
-              <button onClick={() => signOut()} className="mt-2 block w-full rounded-lg bg-[var(--color-accent-deep)] px-3 py-3 text-left font-bold text-white">Sign out</button>
+              <button onClick={() => signOut()} className={`mt-2 block w-full rounded-lg px-3 py-3 text-left font-bold ${onCinema ? 'bg-[#f6d788] text-[#0b1120]' : 'bg-[var(--color-accent-deep)] text-white'}`}>Sign out</button>
             ) : (
-              <button onClick={() => navigate('/auth')} className="mt-2 block w-full rounded-lg bg-[var(--color-accent)] px-3 py-3 text-left font-bold text-white">Register / Login</button>
+              <button onClick={() => navigate('/auth')} className={`mt-2 block w-full rounded-lg px-3 py-3 text-left font-bold ${onCinema ? 'bg-[#f6d788] text-[#0b1120]' : 'bg-[var(--color-accent)] text-white'}`}>Register / Login</button>
             )}
           </div>
         )}
