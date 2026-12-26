@@ -433,7 +433,7 @@ function CinemaManager() {
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h2 className="font-serif text-2xl font-bold text-slate-800">Cinema Manager</h2>
-          <p className="text-sm text-slate-500">{total} videos total. Add YouTube links, set categories, publish.</p>
+          <p className="text-sm text-slate-500">{total} videos total. Add videos, organize episodes into series, and publish when ready.</p>
         </div>
         <button onClick={() => setCreating(true)} className={btnPrimary}><Plus size={16} /> New Video</button>
       </div>
@@ -454,7 +454,7 @@ function CinemaManager() {
                 <div>
                   <p className="text-sm font-bold text-slate-800">{v.title}</p>
                   <p className="text-xs text-slate-500">
-                    {v.cefr_level || 'Any level'} · {(v.tags || []).length ? v.tags.join(', ') : (v.category || 'Uncategorized')}
+                    {v.cefr_level || 'Any level'} · {(v.tags || []).length ? (v.tags || []).join(', ') : (v.category || 'Uncategorized')}
                     {v.is_published ? <span className="ml-2 text-emerald-600 font-semibold">Published</span> : <span className="ml-2 text-amber-600 font-semibold">Draft</span>}
                   </p>
                 </div>
@@ -483,6 +483,11 @@ function CinemaManager() {
 }
 
 const VIDEO_GENRES = ['Adventure', 'Comedy', 'Mystery', 'Friendship', 'Fantasy', 'Drama'];
+const VIDEO_META_KEYS = ['series', 'season', 'episode', 'duration'] as const;
+function videoMeta(video: CinemaVideo | undefined, key: typeof VIDEO_META_KEYS[number]) {
+  const tag = (video?.tags || []).find((value) => value.trim().toLowerCase().startsWith(`${key}:`));
+  return tag?.slice(tag.indexOf(':') + 1).trim() || '';
+}
 
 function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => void }) {
   const [title, setTitle] = useState(video?.title || '');
@@ -492,9 +497,14 @@ function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => v
   const [genres, setGenres] = useState<string[]>(() => {
     const tags = (video?.tags || []).map((t) => t.trim()).filter(Boolean);
     const found = VIDEO_GENRES.filter((g) => tags.some((t) => t.toLowerCase() === g.toLowerCase()));
-    if (video?.category && VIDEO_GENRES.includes(video.category) && !found.includes(video.category)) found.unshift(video.category);
+    const primary = VIDEO_GENRES.find((g) => g.toLowerCase() === video?.category?.trim().toLowerCase());
+    if (primary && !found.includes(primary)) found.unshift(primary);
     return found;
   });
+  const [seriesName, setSeriesName] = useState(videoMeta(video, 'series'));
+  const [seasonNumber, setSeasonNumber] = useState(videoMeta(video, 'season'));
+  const [episodeNumber, setEpisodeNumber] = useState(videoMeta(video, 'episode'));
+  const [duration, setDuration] = useState(videoMeta(video, 'duration'));
   const [cefr, setCefr] = useState(video?.cefr_level || '');
   const [ageRange, setAgeRange] = useState(video?.age_range || '');
   const [description, setDescription] = useState(video?.description || '');
@@ -519,11 +529,34 @@ function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => v
   };
 
   const handleSave = async () => {
-    setBusy(true);
     setError(null);
-    const primaryGenre = genres[0] || null;
-    const otherGenres = genres.slice(1);
-    const existingTags = (video?.tags || []).filter((t) => !VIDEO_GENRES.some((g) => g.toLowerCase() === t.trim().toLowerCase()));
+    const series = seriesName.trim();
+    const season = seasonNumber.trim();
+    const episode = episodeNumber.trim();
+    const length = duration.trim();
+    const validNumber = (value: string) => !value || (/^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) > 0);
+    if (series && (!validNumber(season) || !validNumber(episode))) {
+      setError('Season and episode numbers must be positive whole numbers.');
+      return;
+    }
+    if (length && !/^(?:\d{1,3}:[0-5]\d|\d{1,2}:[0-5]\d:[0-5]\d)$/.test(length)) {
+      setError('Enter the duration as minutes:seconds (e.g. 3:50) or hours:minutes:seconds.');
+      return;
+    }
+    setBusy(true);
+    const legacyCategory = video?.category && !VIDEO_GENRES.some((g) => g.toLowerCase() === video.category?.trim().toLowerCase()) ? video.category : null;
+    const primaryGenre = genres[0] || legacyCategory || null;
+    const existingTags = (video?.tags || []).filter((t) => {
+      const normalized = t.trim().toLowerCase();
+      return !VIDEO_GENRES.some((g) => g.toLowerCase() === normalized)
+        && !VIDEO_META_KEYS.some((key) => normalized.startsWith(`${key}:`));
+    });
+    const metadataTags = [
+      series ? `series: ${series}` : '',
+      series && season ? `season: ${Number(season)}` : '',
+      series && episode ? `episode: ${Number(episode)}` : '',
+      length ? `duration: ${length}` : '',
+    ].filter(Boolean);
     const payload = {
       title,
       youtube_url: youtubeUrl || null,
@@ -535,7 +568,7 @@ function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => v
       description: description || null,
       display_order: displayOrder,
       is_published: isPublished,
-      tags: [...genres, ...existingTags],
+      tags: [...genres, ...metadataTags, ...existingTags],
     };
     const { error: upErr } = video
       ? await supabase.from('cinema_videos').update(payload).eq('id', video.id)
@@ -548,7 +581,16 @@ function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => v
   return (
     <Modal title={video ? 'Edit Video' : 'New Video'} onClose={onClose}>
       <div className="space-y-4">
-        <Field label="Title"><input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
+        <Field label="Film or episode title"><input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <Field label="Series name (optional)"><input className={inputClass} value={seriesName} onChange={(e) => setSeriesName(e.target.value)} placeholder="e.g. Bunny Village" /></Field>
+          <p className="text-xs leading-5 text-slate-600">Leave the series name blank for a standalone film. Use the same name and English level for every episode in a series.</p>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Season number (optional)"><input type="number" min="1" step="1" className={inputClass} disabled={!seriesName.trim()} value={seasonNumber} onChange={(e) => setSeasonNumber(e.target.value)} placeholder="1" /></Field>
+            <Field label="Episode number (optional)"><input type="number" min="1" step="1" className={inputClass} disabled={!seriesName.trim()} value={episodeNumber} onChange={(e) => setEpisodeNumber(e.target.value)} placeholder="1" /></Field>
+          </div>
+          <Field label="Duration (optional)"><input className={inputClass} value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="3:50" /></Field>
+        </div>
         <Field label="YouTube URL or ID"><input className={inputClass} value={youtubeUrl} onChange={(e) => handleUrlChange(e.target.value)} placeholder="https://youtube.com/watch?v=..." /></Field>
         {youtubeId && (
           <div className="rounded-lg bg-slate-100 p-2">
@@ -570,7 +612,7 @@ function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => v
               ))}
             </div>
           </Field>
-          <Field label="CEFR Level"><input className={inputClass} value={cefr} onChange={(e) => setCefr(e.target.value)} placeholder="e.g. A2" /></Field>
+          <Field label="CEFR Level"><input className={inputClass} value={cefr} onChange={(e) => setCefr(e.target.value)} placeholder="e.g. A2 Easy" /></Field>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Age Range"><input className={inputClass} value={ageRange} onChange={(e) => setAgeRange(e.target.value)} placeholder="Ages 4-8" /></Field>

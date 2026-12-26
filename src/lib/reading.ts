@@ -39,7 +39,7 @@ export function useReadingProgress(bookId: string | null, userId: string | null)
     if (page === lastSavedPageRef.current) return;
     pendingRef.current = { page, totalPages };
 
-    if (timerRef.current) clearTimeout(timerRef);
+    if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(async () => {
       const pending = pendingRef.current;
       if (!pending) return;

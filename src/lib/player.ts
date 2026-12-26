@@ -33,7 +33,7 @@ class YouTubeAdapter implements PlayerAdapter {
     iframe.title = this.title;
     iframe.className = 'h-full w-full';
     iframe.allow = 'encrypted-media; picture-in-picture';
-    iframe.allowFullScreen = true;
+    iframe.allowFullscreen = true;
     this.iframe = iframe;
     container.appendChild(iframe);
   }
