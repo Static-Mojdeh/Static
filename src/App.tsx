@@ -4,7 +4,6 @@ import {
   ArrowRight,
   BookOpen,
   ChevronDown,
-  Clapperboard,
   Gamepad2,
   Gift,
   GraduationCap,
@@ -19,13 +18,14 @@ import {
   X,
 } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/lib/auth';
-import { useSiteSettings, useSiteContent, useSeries, useBooks, useCinemaVideos, useGames } from '@/lib/hooks';
+import { useSiteSettings, useSiteContent, useSeries, useBooks, useGames } from '@/lib/hooks';
 import { useAccessControl } from '@/lib/reading';
-import type { Book, CinemaVideo, Game } from '@/lib/supabase';
+import type { Book, Game } from '@/lib/supabase';
 import { appearanceCssVariables, appearanceFromSettings } from '@/lib/appearance';
 import { contentFromSettings } from '@/lib/content';
 import AdminPanel from '@/components/AdminPanel';
 import BookReader from '@/components/BookReader';
+import CinemaPage from '@/components/CinemaPage';
 import StaticGame from '@/components/StaticGame';
 
 const futureSections = [
@@ -840,99 +840,7 @@ function LibraryPage() {
   );
 }
 
-function CinemaPage() {
-  const { content } = useSiteContent();
-  const [page, setPage] = useState(1);
-  const [category, setCategory] = useState<string | undefined>(undefined);
-  const { videos, total, loading } = useCinemaVideos(page, 12, category);
-  const totalPages = Math.ceil(total / 12);
-  const [openVideo, setOpenVideo] = useState<CinemaVideo | null>(null);
-
-  return (
-    <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
-      <div className="inline-flex items-center gap-2 rounded-full bg-[var(--color-gold)] px-4 py-2 text-sm font-bold text-[var(--color-accent-deep)]">
-        <Clapperboard size={16} /> Cinema
-      </div>
-      <h1 className="mt-6 font-serif text-5xl font-bold leading-tight text-[var(--color-primary-deep)]">{content.cinema_heading}</h1>
-      <p className="mt-4 max-w-xl text-lg leading-8 text-[var(--color-muted)]">{content.cinema_paragraph}</p>
-
-      {openVideo && (
-        <div className="mt-8 overflow-hidden rounded-[2rem] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-lg">
-          <div className="aspect-video w-full bg-black">
-            {openVideo.youtube_id && (
-              <iframe
-                src={`https://www.youtube.com/embed/${openVideo.youtube_id}`}
-                title={openVideo.title}
-                className="h-full w-full"
-                allowFullScreen
-              />
-            )}
-          </div>
-          <div className="p-6">
-            <h2 className="font-serif text-2xl font-bold text-[var(--color-primary-deep)]">{openVideo.title}</h2>
-            {openVideo.description && <p className="mt-2 leading-7 text-[var(--color-muted)]">{openVideo.description}</p>}
-            <button onClick={() => setOpenVideo(null)} className="mt-4 flex items-center gap-2 font-bold text-[var(--color-accent-deep)]">
-              <ArrowRight size={17} className="rotate-180" /> Back to videos
-            </button>
-          </div>
-        </div>
-      )}
-
-      {!openVideo && (
-        <>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <button onClick={() => setCategory(undefined)} className={`rounded-full px-5 py-2.5 text-sm font-bold transition ${!category ? 'bg-[var(--color-primary)] text-white' : 'border border-[var(--color-border)] text-[var(--color-muted)] hover:bg-[var(--color-surface)]'}`}>
-              All
-            </button>
-          </div>
-
-          {loading ? (
-            <p className="mt-8 text-[var(--color-muted)]">Loading videos...</p>
-          ) : videos.length === 0 ? (
-            <div className="mt-8 rounded-3xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] p-10 text-center">
-              <Clapperboard className="mx-auto text-[var(--color-accent-deep)]" size={36} strokeWidth={1.5} />
-              <p className="mt-4 font-serif text-xl font-bold text-[var(--color-primary-deep)]">The cinema is being set up!</p>
-              <p className="mt-2 text-[var(--color-muted)]">Videos will appear here once they are added.</p>
-            </div>
-          ) : (
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {videos.map((video) => (
-                <button key={video.id} onClick={() => setOpenVideo(video)} className="library-shelf text-left">
-                  <div className="relative h-44 overflow-hidden rounded-2xl bg-[var(--color-section)]">
-                    {video.thumbnail_url ? (
-                      <img src={video.thumbnail_url} alt={video.title} className="h-full w-full object-cover" loading="lazy" />
-                    ) : (
-                      <div className="flex h-full items-center justify-center">
-                        <Clapperboard className="text-[var(--color-accent-deep)]" size={32} strokeWidth={1.5} />
-                      </div>
-                    )}
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/20 transition group-hover:bg-black/30">
-                      <Play className="text-white" size={32} fill="white" />
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-serif text-lg font-bold text-[var(--color-primary-deep)]">{video.title}</h3>
-                  {video.category && <span className="mt-1 block text-xs font-bold uppercase tracking-wide text-[var(--color-accent-deep)]">{video.category}</span>}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {totalPages > 1 && (
-            <div className="mt-10 flex items-center justify-center gap-3">
-              <button onClick={() => setPage(Math.max(1, page - 1))} disabled={page <= 1} className="rounded-full bg-[var(--color-primary)] px-4 py-2 font-bold text-white disabled:opacity-40">
-                Previous
-              </button>
-              <span className="font-semibold text-[var(--color-muted)]">Page {page} of {totalPages}</span>
-              <button onClick={() => setPage(Math.min(totalPages, page + 1))} disabled={page >= totalPages} className="rounded-full bg-[var(--color-primary)] px-4 py-2 font-bold text-white disabled:opacity-40">
-                Next
-              </button>
-            </div>
-          )}
-        </>
-      )}
-    </section>
-  );
-}
+// CinemaPage moved to src/components/CinemaPage.tsx
 
 function GameRoomPage() {
   const { content } = useSiteContent();
