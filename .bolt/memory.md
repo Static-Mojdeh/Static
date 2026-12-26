@@ -14,9 +14,9 @@
 
 ## Visual design & UX direction
 
-- Cinema redesigned as streaming-style page (own component, `src/components/CinemaPage.tsx`): midnight navy/charcoal canvas, cinematic hero with backdrop, elegant overlay (title, synopsis, level chip), Watch button only when a published, playable episode exists.
+- Cinema redesigned as streaming-style page (`src/components/CinemaPage.tsx`): midnight navy/charcoal canvas, cinematic hero with backdrop, elegant overlay (title, synopsis, level chip), Watch button only when a published, playable episode exists.
 - Horizontal scroll rows: landscape 16:9 series cards, arrow + touch navigation, subtle hover/focus lift; responsive mobile layout; clean typography, generous spacing.
-- Tabs/filters by level (All, Pre-A1…C2 Core) and kids-friendly genres (Adventure, Comedy, Mystery, Friendship, Fantasy); empty rows hidden; title search; one card per series; detail view with ordered season/episode list, duration, poster, level, genre; standalone films supported.
+- Tabs/filters by level (All, Pre-A1…C2 Core) and six genres — Adventure, Comedy, Mystery, Friendship, Fantasy, Drama (Drama added for high-school shows); empty rows hidden; title search; one card per series; detail view with ordered season/episode list, duration, poster, level, and all genres listed; standalone films supported.
 - Honest empty state pattern: "Something wonderful is coming to the Cinema" + preview-only sample shelf (labeled, no fake records) when no published videos exist.
 - Guest browsing allowed; progress tracking is a signed-in feature.
 - Admin panel is the sole management surface — nothing hard-coded in the frontend.
@@ -34,7 +34,8 @@
   - Only Cinema's visual layout replaced; all other pages, routes, DB rows, storage, auth, and RLS untouched. `/library` verified unchanged.
   - New `src/lib/player.ts` player adapter layer: current playback path plus a Mux adapter stub for future signed playback — no Mux credentials, no public URLs, no weakened access. Keep this adapter pattern for future video work.
   - Draft/unpublished videos stay private (only published items load); video metadata and series/episode ordering manageable via existing admin controls.
-  - Cinema nav/page visibility uses existing settings (was already active).
+- Multi-genre support (no destructive migration): series can have multiple genres via the existing `tags` column; `category` remains the primary genre; legacy custom category text on old records preserved untouched. Admin video editor's free-text Category field replaced by a multi-select genre picker (tap any of the six genres; first pick becomes primary). Cards and detail views list every genre.
+- Bolt environment constraint: preview/dev server lifecycle is managed by Bolt, not restartable from the assistant side — "Unable to connect (no-server)" is usually a dropped preview connection; advise refreshing/toggling the preview pane or reloading the Bolt page, and confirm code health via build.
 
 ## Open questions & assumptions
 
@@ -42,3 +43,4 @@
 - Mux signed playback: future server-side integration expected; adapter interface ready but untested against real Mux.
 - Optional hardening the user may request later: failed-login alerts, sign-up rate limiting.
 - Cinema currently has zero published videos; empty state is live until approved content arrives — never publish drafts or test videos.
+- Preview server connectivity after the genre update was not re-verified by the assistant (environment-managed); user should confirm Cinema renders for signed-out visitors and admin, and that the nav button works, once the preview reconnects.

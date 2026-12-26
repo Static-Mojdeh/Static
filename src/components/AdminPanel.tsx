@@ -454,7 +454,7 @@ function CinemaManager() {
                 <div>
                   <p className="text-sm font-bold text-slate-800">{v.title}</p>
                   <p className="text-xs text-slate-500">
-                    {v.category || 'Uncategorized'} · {v.cefr_level || 'Any level'}
+                    {v.cefr_level || 'Any level'} · {(v.tags || []).length ? v.tags.join(', ') : (v.category || 'Uncategorized')}
                     {v.is_published ? <span className="ml-2 text-emerald-600 font-semibold">Published</span> : <span className="ml-2 text-amber-600 font-semibold">Draft</span>}
                   </p>
                 </div>
@@ -482,12 +482,19 @@ function CinemaManager() {
   );
 }
 
+const VIDEO_GENRES = ['Adventure', 'Comedy', 'Mystery', 'Friendship', 'Fantasy', 'Drama'];
+
 function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => void }) {
   const [title, setTitle] = useState(video?.title || '');
   const [youtubeUrl, setYoutubeUrl] = useState(video?.youtube_url || '');
   const [youtubeId, setYoutubeId] = useState(video?.youtube_id || '');
   const [thumbnailUrl, setThumbnailUrl] = useState(video?.thumbnail_url || '');
-  const [category, setCategory] = useState(video?.category || '');
+  const [genres, setGenres] = useState<string[]>(() => {
+    const tags = (video?.tags || []).map((t) => t.trim()).filter(Boolean);
+    const found = VIDEO_GENRES.filter((g) => tags.some((t) => t.toLowerCase() === g.toLowerCase()));
+    if (video?.category && VIDEO_GENRES.includes(video.category) && !found.includes(video.category)) found.unshift(video.category);
+    return found;
+  });
   const [cefr, setCefr] = useState(video?.cefr_level || '');
   const [ageRange, setAgeRange] = useState(video?.age_range || '');
   const [description, setDescription] = useState(video?.description || '');
@@ -505,20 +512,30 @@ function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => v
     }
   };
 
+  const toggleGenre = (genre: string) => {
+    setGenres((current) => current.includes(genre)
+      ? current.filter((g) => g !== genre)
+      : [...current, genre]);
+  };
+
   const handleSave = async () => {
     setBusy(true);
     setError(null);
+    const primaryGenre = genres[0] || null;
+    const otherGenres = genres.slice(1);
+    const existingTags = (video?.tags || []).filter((t) => !VIDEO_GENRES.some((g) => g.toLowerCase() === t.trim().toLowerCase()));
     const payload = {
       title,
       youtube_url: youtubeUrl || null,
       youtube_id: youtubeId || null,
       thumbnail_url: thumbnailUrl || null,
-      category: category || null,
+      category: primaryGenre,
       cefr_level: cefr || null,
       age_range: ageRange || null,
       description: description || null,
       display_order: displayOrder,
       is_published: isPublished,
+      tags: [...genres, ...existingTags],
     };
     const { error: upErr } = video
       ? await supabase.from('cinema_videos').update(payload).eq('id', video.id)
@@ -539,7 +556,20 @@ function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => v
           </div>
         )}
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Category"><input className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g. Read-aloud" /></Field>
+          <Field label="Genres (pick any)">
+            <div className="flex flex-wrap gap-2">
+              {VIDEO_GENRES.map((genre) => (
+                <button
+                  key={genre}
+                  type="button"
+                  onClick={() => toggleGenre(genre)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${genres.includes(genre) ? 'bg-emerald-700 text-white' : 'border border-slate-300 text-slate-600 hover:bg-slate-50'}`}
+                >
+                  {genre}
+                </button>
+              ))}
+            </div>
+          </Field>
           <Field label="CEFR Level"><input className={inputClass} value={cefr} onChange={(e) => setCefr(e.target.value)} placeholder="e.g. A2" /></Field>
         </div>
         <div className="grid grid-cols-2 gap-4">

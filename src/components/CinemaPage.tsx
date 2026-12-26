@@ -36,7 +36,7 @@ const LEVEL_TABS = [
   'C2 Easy', 'C2 Core',
 ] as const;
 
-const GENRE_ORDER = ['Adventure', 'Comedy', 'Mystery', 'Friendship', 'Fantasy'];
+const GENRE_ORDER = ['Adventure', 'Comedy', 'Mystery', 'Friendship', 'Fantasy', 'Drama'];
 
 function baseLevel(cefr: string | null | undefined): string {
   if (!cefr) return '';
@@ -55,10 +55,21 @@ function matchLevelTab(video: CinemaVideo, tab: string): boolean {
   return tabVariant === 'Core' ? isCore || (!isEasy && !isCore) : isEasy;
 }
 
-function genreOf(video: CinemaVideo): string {
+function genresOf(video: CinemaVideo): string[] {
+  const found = new Set<string>();
+  const fromTags = (video.tags || []).map((t) => t.trim()).filter(Boolean);
+  for (const tag of fromTags) {
+    const hit = GENRE_ORDER.find((g) => g.toLowerCase() === tag.toLowerCase());
+    if (hit) found.add(hit);
+  }
   const raw = (video.category || '').trim().toLowerCase();
-  const hit = GENRE_ORDER.find((g) => raw.includes(g.toLowerCase()));
-  return hit || 'Adventure';
+  const catHit = GENRE_ORDER.find((g) => raw.includes(g.toLowerCase()));
+  if (catHit) found.add(catHit);
+  return [...found];
+}
+
+function genreOf(video: CinemaVideo): string {
+  return genresOf(video)[0] || 'Adventure';
 }
 
 function totalSeconds(video: CinemaVideo): number | null {
@@ -95,10 +106,10 @@ export default function CinemaPage() {
   const genreRows = useMemo(() => {
     const rows: Array<{ genre: string; items: CinemaVideo[] }> = [];
     for (const genre of GENRE_ORDER) {
-      const items = visible.filter((v) => genreOf(v) === genre);
+      const items = visible.filter((v) => genresOf(v).includes(genre));
       if (items.length) rows.push({ genre, items });
     }
-    const rest = visible.filter((v) => !GENRE_ORDER.includes(genreOf(v)));
+    const rest = visible.filter((v) => !genresOf(v).some((g) => GENRE_ORDER.includes(g)));
     if (rest.length) rows.push({ genre: 'More to explore', items: rest });
     return rows;
   }, [visible]);
@@ -257,7 +268,7 @@ function SeriesCard({ video, onOpen }: { video: CinemaVideo; onOpen: (v: CinemaV
         </span>
       </div>
       <h3 className="mt-3 truncate text-sm font-bold text-white transition group-hover:text-[#f6d788]">{video.title}</h3>
-      <p className="text-xs text-[#94a3b8]">{genreOf(video)}</p>
+      <p className="text-xs text-[#94a3b8]">{genresOf(video).join(' · ') || 'Adventure'}</p>
     </button>
   );
 }
@@ -288,7 +299,7 @@ function DetailModal({ video, onClose, onPlay }: { video: CinemaVideo; onClose: 
           <h2 className="font-serif text-2xl font-bold text-white">{video.title}</h2>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
             {video.cefr_level && <span className="rounded-full border border-[#24304d] px-3 py-1 text-[#5eead4]">{video.cefr_level}</span>}
-            <span className="rounded-full border border-[#24304d] px-3 py-1 text-[#94a3b8]">{genreOf(video)}</span>
+            <span className="rounded-full border border-[#24304d] px-3 py-1 text-[#94a3b8]">{genresOf(video).join(' · ') || 'Adventure'}</span>
             {video.age_range && <span className="rounded-full border border-[#24304d] px-3 py-1 text-[#94a3b8]">{video.age_range}</span>}
           </div>
           {video.description && <p className="mt-4 leading-7 text-[#94a3b8]">{video.description}</p>}
