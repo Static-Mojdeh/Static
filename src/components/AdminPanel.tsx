@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { invalidate } from '@/lib/cache';
+import { sourceForVideo, validMuxPlaybackId, type MuxPolicy } from '@/lib/player';
 import type { Series, Book, CinemaVideo, Game, SiteSection, SiteSetting, ProfileRow } from '@/lib/supabase';
 import {
   uploadFile,
@@ -483,7 +484,7 @@ function CinemaManager() {
 }
 
 const VIDEO_GENRES = ['Adventure', 'Comedy', 'Mystery', 'Friendship', 'Fantasy', 'Drama'];
-const VIDEO_META_KEYS = ['series', 'season', 'episode', 'duration'] as const;
+const VIDEO_META_KEYS = ['series', 'season', 'episode', 'duration', 'mux-playback-id', 'mux-policy'] as const;
 function videoMeta(video: CinemaVideo | undefined, key: typeof VIDEO_META_KEYS[number]) {
   const tag = (video?.tags || []).find((value) => value.trim().toLowerCase().startsWith(`${key}:`));
   return tag?.slice(tag.indexOf(':') + 1).trim() || '';
@@ -493,6 +494,10 @@ function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => v
   const [title, setTitle] = useState(video?.title || '');
   const [youtubeUrl, setYoutubeUrl] = useState(video?.youtube_url || '');
   const [youtubeId, setYoutubeId] = useState(video?.youtube_id || '');
+  const oldSource = video ? sourceForVideo(video) : { kind: 'none' as const };
+  const [provider, setProvider] = useState<'mux' | 'youtube'>(oldSource.kind === 'youtube' ? 'youtube' : 'mux');
+  const [muxPlaybackId, setMuxPlaybackId] = useState(oldSource.kind === 'mux' ? oldSource.playbackId : '');
+  const [muxPolicy, setMuxPolicy] = useState<MuxPolicy>(oldSource.kind === 'mux' ? oldSource.policy : 'signed');
   const [thumbnailUrl, setThumbnailUrl] = useState(video?.thumbnail_url || '');
   const [genres, setGenres] = useState<string[]>(() => {
     const tags = (video?.tags || []).map((t) => t.trim()).filter(Boolean);
@@ -516,10 +521,9 @@ function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => v
   const handleUrlChange = (url: string) => {
     setYoutubeUrl(url);
     const id = extractYouTubeId(url);
-    if (id) {
-      setYoutubeId(id);
-      if (!thumbnailUrl) setThumbnailUrl(`https://img.youtube.com/vi/${id}/hqdefault.jpg`);
-    }
+    setYoutubeId(id || '');
+    if (id && (!thumbnailUrl || thumbnailUrl.startsWith('https://img.youtube.com/')))
+      setThumbnailUrl(`https://img.youtube.com/vi/${id}/hqdefault.jpg`);
   };
 
   const toggleGenre = (genre: string) => {
@@ -543,6 +547,24 @@ function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => v
       setError('Enter the duration as minutes:seconds (e.g. 3:50) or hours:minutes:seconds.');
       return;
     }
+    const muxId = muxPlaybackId.trim();
+    if (provider === 'mux' && !validMuxPlaybackId(muxId)) {
+      setError('Enter the Mux playback ID from the asset (not its asset ID or API key).');
+      return;
+    }
+    if (provider === 'youtube' && !youtubeId) {
+      setError('Enter a valid YouTube URL or video ID.');
+      return;
+    }
+    if (thumbnailUrl.trim()) {
+      try {
+        const url = new URL(thumbnailUrl.trim());
+        if (url.protocol !== 'https:' || url.username || url.password || url.searchParams.has('token')) throw new Error();
+      } catch {
+        setError('Use an HTTPS public thumbnail image URL without a playback token.');
+        return;
+      }
+    }
     setBusy(true);
     const legacyCategory = video?.category && !VIDEO_GENRES.some((g) => g.toLowerCase() === video.category?.trim().toLowerCase()) ? video.category : null;
     const primaryGenre = genres[0] || legacyCategory || null;
@@ -556,12 +578,15 @@ function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => v
       series && season ? `season: ${Number(season)}` : '',
       series && episode ? `episode: ${Number(episode)}` : '',
       length ? `duration: ${length}` : '',
+      provider === 'mux' ? `mux-playback-id: ${muxId}` : '',
+      provider === 'mux' ? `mux-policy: ${muxPolicy}` : '',
     ].filter(Boolean);
     const payload = {
       title,
-      youtube_url: youtubeUrl || null,
-      youtube_id: youtubeId || null,
-      thumbnail_url: thumbnailUrl || null,
+      youtube_url: provider === 'youtube' ? youtubeUrl || null : null,
+      youtube_id: provider === 'youtube' ? youtubeId || null : null,
+      thumbnail_url: thumbnailUrl.trim() || (provider === 'mux' && muxPolicy === 'public'
+        ? `https://image.mux.com/${encodeURIComponent(muxId)}/thumbnail.jpg?time=2` : null),
       category: primaryGenre,
       cefr_level: cefr || null,
       age_range: ageRange || null,
@@ -591,12 +616,37 @@ function VideoEditor({ video, onClose }: { video?: CinemaVideo; onClose: () => v
           </div>
           <Field label="Duration (optional)"><input className={inputClass} value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="3:50" /></Field>
         </div>
-        <Field label="YouTube URL or ID"><input className={inputClass} value={youtubeUrl} onChange={(e) => handleUrlChange(e.target.value)} placeholder="https://youtube.com/watch?v=..." /></Field>
-        {youtubeId && (
-          <div className="rounded-lg bg-slate-100 p-2">
-            <img src={`https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`} alt="Preview" className="mx-auto rounded" style={{ maxHeight: 120 }} />
-          </div>
-        )}
+        <Field label="Video provider">
+          <select className={inputClass} value={provider} onChange={(e) => { setProvider(e.target.value as 'mux' | 'youtube'); setThumbnailUrl(''); }}>
+            <option value="mux">Mux</option>
+            <option value="youtube">YouTube (legacy)</option>
+          </select>
+        </Field>
+        {provider === 'mux' ? <>
+          <Field label="Mux playback ID"><input className={inputClass} value={muxPlaybackId} onChange={(e) => setMuxPlaybackId(e.target.value)} placeholder="Playback ID from Mux asset" /></Field>
+          <Field label="Playback policy">
+            <select className={inputClass} value={muxPolicy} onChange={(e) => { setMuxPolicy(e.target.value as MuxPolicy); if (thumbnailUrl.startsWith('https://image.mux.com/')) setThumbnailUrl(''); }}>
+              <option value="signed">Protected (server-authorized)</option>
+              <option value="public">Free preview (shareable public link)</option>
+            </select>
+            <p className="mt-1 text-xs leading-5 text-slate-500">Match the asset’s playback policy in Mux. Protected playback requires the server signing function. Public preview URLs can be shared outside the school.</p>
+          </Field>
+        </> : <Field label="YouTube URL or ID"><input className={inputClass} value={youtubeUrl} onChange={(e) => handleUrlChange(e.target.value)} placeholder="https://youtube.com/watch?v=..." /></Field>}
+        <Field label="Thumbnail image (optional)">
+          <input className={inputClass} type="url" value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} placeholder="https://.../cover.jpg" />
+          <input className="mt-2 block w-full text-xs" type="file" accept="image/jpeg,image/png,image/webp" onChange={async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+              setError('Choose a JPG, PNG, or WebP cover up to 5 MB.'); return;
+            }
+            setBusy(true);
+            const url = await uploadFile(file, `cinema-covers/${crypto.randomUUID()}.${file.type.split('/')[1]}`);
+            setBusy(false);
+            if (url) setThumbnailUrl(url); else setError('Unable to upload cover.');
+          }} />
+          {thumbnailUrl && <img src={thumbnailUrl} alt="Preview" className="mt-2 mx-auto max-h-32 rounded" />}
+        </Field>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Genres (pick any)">
             <div className="flex flex-wrap gap-2">

@@ -68,9 +68,9 @@ function entriesFrom(videos: CinemaVideo[]): CinemaEntry[] {
   return [...grouped.values()].sort((a, b) => a.cover.display_order - b.cover.display_order || a.title.localeCompare(b.title));
 }
 
-// Mux playback remains intentionally disabled until signed playback is configured.
-// The existing YouTube adapter is the only currently operational player.
-function canPlay(video: CinemaVideo) { return sourceForVideo(video).kind === 'youtube'; }
+// Both supported providers play in the same Cinema theater. Signed Mux
+// videos enforce access through a server endpoint before the player loads.
+function canPlay(video: CinemaVideo) { return sourceForVideo(video).kind !== 'none'; }
 function durationOf(video: CinemaVideo) {
   const value = tagValue(video, 'duration');
   if (/^\d{1,3}:[0-5]\d$/.test(value)) return value;
@@ -254,7 +254,7 @@ function TheaterModal({ video, onClose }: { video: CinemaVideo; onClose: () => v
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    const player = createPlayer(sourceForVideo(video), { title: video.title });
+    const player = createPlayer(sourceForVideo(video), { title: video.title, videoId: video.id, poster: video.thumbnail_url });
     player.mount(host);
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
